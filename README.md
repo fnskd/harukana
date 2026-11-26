@@ -1,5 +1,35 @@
 # 하루가나 · 일본어 첫걸음 (v7 · 사쿠라 테마 · 캐릭터 목소리 · 안드로이드 앱)
 
+> [!NOTE]
+> **한눈에 보기** · 사람과 AI가 이 저장소를 처음 볼 때 읽는 요약입니다 (2026-11-26 정리). 자세한 내용은 아래 원래 설명에 있습니다.
+>
+> | 항목 | 내용 |
+> |---|---|
+> | 무엇 | 히라가나·가타카나 208자와 JLPT N5 단어 409개를 소리·플래시카드·퀴즈·쓰기로 익히는 왕초보 일본어 앱 **하루가나**. 웹앱(PWA)과 안드로이드 앱 |
+> | 최신 버전 | v7 (안드로이드 versionCode 7, 1.7) · 앱 ID `io.github.fnskd.harukana` |
+> | 받는 곳 | [apk/harukana.apk](apk/harukana.apk) · 인터넷 없이 동작 |
+> | 폴더 | 저장소 맨 위가 웹앱(`index.html`, `app.js`, `style.css`, `sw.js`) · `kana-data.js`·`vocab-data.js`·`lessons-data.js`·`videos-data.js` 학습 데이터 · `audio/` 캐릭터 목소리 · `android/` 안드로이드 래퍼 |
+> | 실행·빌드 | 웹은 `index.html`을 정적 서버로 열기 · APK `HARUKANA_KEYSTORE_PASSWORD=... ./android/build-apk.sh` |
+> | 주의 | 서명 키(`harukana-release.jks`)와 비밀번호는 저장소에 없습니다. 웹 파일을 고치면 `android/app/build.gradle`의 `appVersionCode`를 올립니다 |
+>
+> **AI가 작업을 이어갈 때:** 학습 내용은 `*-data.js` 파일에, 화면 동작은 `app.js`에 있습니다.
+
+<details>
+<summary>fnskd 저장소 지도 (전체 8개)</summary>
+
+| 저장소 | 한 줄 설명 | 관계 |
+|---|---|---|
+| [Yomi-](https://github.com/fnskd/Yomi-) | 만화 서재 앱 **Yomi**: 히토미 탐색·다운로드·한국어 번역·애니 재생 | Folio의 후속, 하나미 기능 흡수 |
+| [folio-hitomi-viewer](https://github.com/fnskd/folio-hitomi-viewer) | Yomi의 전신 **Folio** 갤러리 뷰어 | Yomi로 이어짐 (보관) |
+| [hanami](https://github.com/fnskd/hanami) | 일본 만화 번역 앱 **하나미 1.0.9** 원본 APK와 복원 코드 | 기능은 Yomi에 합침 (보관) |
+| [sakura-studio](https://github.com/fnskd/sakura-studio) | 영상 대사·자막을 한국어로 번역하는 **하나미 자막** 앱 (예전 사쿠라 스튜디오 웹) | 독립 앱 |
+| [mosaic-lab](https://github.com/fnskd/mosaic-lab) | 영상 속 격자 모자이크를 보정하는 **모자이크 랩** 앱 | 독립 앱 |
+| [Hebi](https://github.com/fnskd/Hebi) | 헤비·스텔라이브 등의 음악·방송 서재 **아티스트 룸** 앱 (+ 롤 영상 방) | 독립 앱 |
+| [harukana](https://github.com/fnskd/harukana) | 히라가나·가타카나·N5 단어 학습 앱 **하루가나** | 독립 앱 |
+| [g9-wallpaper-workshop](https://github.com/fnskd/g9-wallpaper-workshop) | 오디세이 G9(32:9) 배경화면 제작 요청문과 완성본 | 자료 보관 |
+
+</details>
+
 히라가나·가타카나 208자와 JLPT N5 단어 409개를 소리로 듣고,
 플래시카드와 퀴즈로 외우는 왕초보용 앱이에요. 휴대폰 홈 화면에 설치할 수 있는 웹앱(PWA)입니다.
 
