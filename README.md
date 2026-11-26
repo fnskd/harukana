@@ -12,7 +12,7 @@
 > | 실행·빌드 | 웹은 `index.html`을 정적 서버로 열기 · APK `HARUKANA_KEYSTORE_PASSWORD=... ./android/build-apk.sh` |
 > | 주의 | 서명 키(`harukana-release.jks`)와 비밀번호는 저장소에 없습니다. 웹 파일을 고치면 `android/app/build.gradle`의 `appVersionCode`를 올립니다 |
 >
-> **AI가 작업을 이어갈 때:** 학습 내용은 `*-data.js` 파일에, 화면 동작은 `app.js`에 있습니다.
+> **AI가 작업을 이어갈 때:** 회사 조직과 일하는 순서는 [COMPANY.md](COMPANY.md)를 따르세요. 학습 내용은 `*-data.js` 파일에, 화면 동작은 `app.js`에 있습니다.
 
 <details>
 <summary>fnskd 저장소 지도 (전체 8개)</summary>
