@@ -33,6 +33,18 @@
 히라가나·가타카나 208자와 JLPT N5 단어 409개를 소리로 듣고,
 플래시카드와 퀴즈로 외우는 왕초보용 앱이에요. 휴대폰 홈 화면에 설치할 수 있는 웹앱(PWA)입니다.
 
+## 화면 사진
+
+<p>
+  <img src="docs/screenshots/home.webp" width="19%" alt="홈: 연속 공부일수, 오늘의 목표, 오늘의 복습, 공부 순서">
+  <img src="docs/screenshots/table.webp" width="19%" alt="글자표: 히라가나 표, 누르면 소리가 나요">
+  <img src="docs/screenshots/vocab.webp" width="19%" alt="단어장: N5 단어 검색과 주제별 보기">
+  <img src="docs/screenshots/practice.webp" width="19%" alt="연습: 플래시카드·퀴즈·쓰기 고르기">
+  <img src="docs/screenshots/stats.webp" width="19%" alt="기록: 복습 일정과 공부 도장 달력">
+</p>
+
+왼쪽부터 홈 · 글자표 · 단어장 · 연습 · 기록 화면이에요 (처음 설치한 상태, 휴대폰 폭).
+
 ## 화면과 기능
 
 | 탭 | 하는 일 |
