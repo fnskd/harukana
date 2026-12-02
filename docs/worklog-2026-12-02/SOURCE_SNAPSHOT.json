@@ -1,0 +1,41 @@
+{
+  "repository": "https://github.com/fnskd/harukana",
+  "base_branch": "main",
+  "base_commit": "d01624bb01c51b932e10bdb5d9deb87f7d27dd33",
+  "base_tree": "fefc24e7334b26f655580893bb86b0ca88281c02",
+  "checked_date_kst": "2026-12-02",
+  "visibility_at_check": "public",
+  "verified_original_files": 578,
+  "remote_blob_count": 585,
+  "original_blob_mismatches": 0,
+  "remote_only_paths_preserved": [
+    "apk/harukana.apk",
+    "docs/company-mindmap.png",
+    "docs/screenshots/home.webp",
+    "docs/screenshots/practice.webp",
+    "docs/screenshots/stats.webp",
+    "docs/screenshots/table.webp",
+    "docs/screenshots/vocab.webp"
+  ],
+  "private_deliverables_not_published": [
+    {
+      "name": "hebi-ever-vocals.mp3",
+      "bytes": 4228829,
+      "sha256": "d8b07f26ff3812ceff6b16f001f14438c937b776cb68257f04b5570e2db9dc05"
+    },
+    {
+      "name": "harukana-hebi-preview.html",
+      "bytes": 8728776,
+      "sha256": "f03eb4e797b4e858aee92b963a74cd949c0f49cf6a58e91046e4b549903f0d86"
+    },
+    {
+      "name": "harukana-hebi-audio.zip",
+      "bytes": 12336554,
+      "sha256": "ea76e3737e3ea32492477ba81bbe4207fbc33184c9814600ac264b2b8bdd97dc"
+    }
+  ],
+  "private_source_sha256": "532dba820d02e350ad580bee5ed572a82049e4b330442b29c690b9193050e2f7",
+  "voice_cloning_implemented": false,
+  "apk_modified": false,
+  "private_audio_uploaded_to_github": false
+}

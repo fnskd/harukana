@@ -355,7 +355,10 @@ function packFile(id, text) {
 const Player = {
   el: null,
   play(file, delay, text) {
+    if (this.pendingTimer) { clearTimeout(this.pendingTimer); this.pendingTimer = null; }
+    const generation = this.generation = (this.generation || 0) + 1;
     const go = () => {
+      if (generation !== this.generation) return;
       if (Speech.supported) speechSynthesis.cancel();
       if (!this.el) this.el = new Audio();
       const a = this.el;
@@ -363,9 +366,11 @@ const Player = {
       a.src = file;
       a.preservesPitch = true;
       a.playbackRate = Math.max(0.5, Math.min(2, state.settings.rate / 0.85));   // "보통" 빠르기 = 원래 속도
-      a.play().catch(() => Speech.tts(text, 0));   // 재생이 안 되면 휴대폰 음성으로
+      a.play().catch(error => {
+        if (generation === this.generation && error.name !== 'AbortError') Speech.tts(text, 0);
+      });   // 재생이 안 되면 휴대폰 음성으로
     };
-    if (delay) setTimeout(go, delay); else go();
+    if (delay) this.pendingTimer = setTimeout(go, delay); else go();
   },
 };
 
@@ -405,23 +410,26 @@ const Speech = {
     if (file) { Player.play(file, delay, text); return; }
     this.tts(text, delay);
   },
-  tts(text, delay = 0) {
+  tts(text, delay = 0, options = {}) {
+    const rate = options.rate ?? state.settings.rate;
+    if (this.pendingTimer) { clearTimeout(this.pendingTimer); this.pendingTimer = null; }
     if (this.native) {   // 안드로이드 앱: 휴대폰 음성으로 바로 읽어요
-      const say = () => ANDROID.speak(text, state.settings.rate / 0.85, state.settings.pitch);
-      if (delay) setTimeout(say, delay); else say();
+      const say = () => ANDROID.speak(text, rate / 0.85, state.settings.pitch);
+      if (delay) this.pendingTimer = setTimeout(say, delay); else say();
       return;
     }
     if (!this.supported) { toast('이 브라우저는 소리 기능을 지원하지 않아요'); return; }
     const u = new SpeechSynthesisUtterance(text);
     u.lang = 'ja-JP';
-    if (this.voice) u.voice = this.voice;
-    u.rate = state.settings.rate;
+    if (options.voice || this.voice) u.voice = options.voice || this.voice;
+    u.rate = rate;
+    if (options.onError) u.onerror = options.onError;
     u.pitch = state.settings.pitch;               // 목소리 높낮이 (1 = 원래 목소리)
     const go = () => speechSynthesis.speak(u);
     if (speechSynthesis.speaking || speechSynthesis.pending) {
       speechSynthesis.cancel();
-      setTimeout(go, Math.max(60, delay));
-    } else if (delay) setTimeout(go, delay);
+      this.pendingTimer = setTimeout(go, Math.max(60, delay));
+    } else if (delay) this.pendingTimer = setTimeout(go, delay);
     else go();
     if (this.loaded && !this.voice && !this.warned) {
       this.warned = true;
@@ -463,14 +471,15 @@ function buzz() {
 }
 
 /* ---------- 6. 화면 전환 ---------- */
-const VIEWS = ['home', 'table', 'vocab', 'practice', 'stats', 'videos', 'lessons'];
-const SUB_VIEWS = ['videos', 'lessons'];   // 뒤로 가기 버튼이 있는 화면
+const VIEWS = ['home', 'table', 'vocab', 'practice', 'stats', 'videos', 'lessons', 'travel'];
+const SUB_VIEWS = ['videos', 'lessons', 'travel'];   // 뒤로 가기 버튼이 있는 화면
 const renderers = {};
 let currentView = null;
 let lastMainView = 'home';
 
 function showView(name) {
   if (!VIEWS.includes(name)) name = 'home';
+  if (currentView === 'travel' && name !== 'travel') Travel.leave();
   currentView = name;
   if (!SUB_VIEWS.includes(name)) lastMainView = name;
   for (const v of VIEWS) $(`#view-${v}`).hidden = v !== name;
@@ -1129,7 +1138,19 @@ const Write = {
   // 쓰는 칸(canvas) 크기를 화면에 맞추고, 선명하게 보이도록 화면 배율만큼 키워요
   resize() {
     const cv = $('#write-canvas');
-    const size = $('#write-pad').clientWidth || 300;
+    const size = $('#write-pad').clientWidth;
+    // 회전·분할 화면에서도 이미 쓴 획의 위치와 필압을 유지해요.
+    // 숨겨진 칸(0px)에서는 크기를 바꾸지 않아요.
+    if (!size) return;
+    if (this.size > 0 && size !== this.size) {
+      const scale = size / this.size;
+      for (const stroke of this.strokes) {
+        for (const point of stroke.pts) {
+          point[0] *= scale;
+          point[1] *= scale;
+        }
+      }
+    }
     this.size = size;
     this.dpr = window.devicePixelRatio || 1;
     cv.width = Math.round(size * this.dpr);
@@ -1682,7 +1703,7 @@ function applyTheme() {
   else document.documentElement.setAttribute('data-theme', t);
   $$('meta[name="theme-color"]').forEach(m => {
     const darkMeta = m.media.includes('dark');
-    m.content = t === 'auto' ? (darkMeta ? '#1C1218' : '#FDE8EF') : (t === 'dark' ? '#1C1218' : '#FDE8EF');
+    m.content = t === 'auto' ? (darkMeta ? '#181522' : '#FFF5F8') : (t === 'dark' ? '#181522' : '#FFF5F8');
   });
 }
 $('#set-theme').addEventListener('click', e => {
@@ -1810,7 +1831,7 @@ $('#set-reset').addEventListener('click', async () => {
   Object.assign(state, { chars: fresh.chars, stars: fresh.stars, streak: fresh.streak, days: fresh.days, totals: fresh.totals });
   save();
   renderers.stats();
-  toast('기록을 모두 지웠어요');
+  toast('기본 학습 기록을 지웠어요');
 });
 
 /* ---------- 14. 유튜브 강의 ---------- */
@@ -1832,7 +1853,7 @@ renderers.videos = function renderVideos() {
         const thumb = v.id ? `<img src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()">` : '<span class="list-tag">재생목록</span>';
         return `<a class="video-card" href="${url}" target="_blank" rel="noopener noreferrer">
           <span class="video-thumb">${thumb}<span class="play" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M8 5v14l11-7L8 5Z" fill="currentColor"/></svg></span></span>
-          <span class="video-info"><strong>${escapeHtml(v.title)}</strong><span>${escapeHtml(v.channel)} · 유튜브에서 열기 ↗</span></span>
+          <span class="video-info"><strong>${escapeHtml(v.title)}</strong><span>${escapeHtml(v.channel)} · 유튜브에서 열기</span></span>
         </a>`;
       }).join('')}</div>
     </section>`).join('');
@@ -1895,6 +1916,394 @@ function renderPetals() {
   }
   layer.innerHTML = html;
 }
+
+/* ---------- 16. 오사카 여행 회화 (harukana:v1 기록과 분리) ---------- */
+const Travel = (() => {
+  const C = TravelCore;
+  const root = $('#view-travel');
+  const store = C.createStore({
+    getItem: key => localStorage.getItem(key),
+    setItem: (key, value) => localStorage.setItem(key, value),
+  }, TRAVEL_PHRASES, message => {
+    $('#travel-storage-alert').textContent = message;
+    $('#travel-storage-alert').hidden = false;
+  });
+  let session = null, search = '', lastVoiceToken = 0, offlineBusy = false, externalChange = false;
+  let saveTicks = 0;
+  const timer = { running: false, lastMono: 0, lastWall: 0, interacted: 0 };
+  const timeText = seconds => `${Math.floor(Math.max(0, seconds) / 60)}:${String(Math.floor(Math.max(0, seconds)) % 60).padStart(2, '0')}`;
+  const stats = () => C.summary(store.state, TRAVEL_PHRASES, C.dayKey());
+  // 장식 아이콘은 로컬 SVG로 그려 오프라인에서도 같은 화면을 보여 줘요.
+  const iconPaths = {
+    all: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
+    airport: '<path d="m21 3-6 18-4-8-8-4 18-6ZM11 13l5-5"/>',
+    transport: '<rect x="5" y="3" width="14" height="15" rx="4"/><path d="M5 10h14M9 3v7m6-7v7M8 18l-2 3m10-3 2 3M8 14h.01M16 14h.01"/>',
+    hotel: '<path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16M3 21h18M9 7h1m4 0h1M9 11h1m4 0h1M10 21v-5h4v5"/>',
+    restaurant: '<path d="M4 3v5a3 3 0 0 0 6 0V3M7 3v18M19 21V3c-4 1-5 7 0 9M4 8h6"/>',
+    shopping: '<path d="M5 8h14l1 13H4L5 8ZM8 8V6a4 4 0 0 1 8 0v2"/>',
+    star: '<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9Z"/>',
+    sound: '<path d="m11 4-6 5H2v6h3l6 5V4Zm4 4a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>',
+    expand: '<path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/>',
+    check: '<path d="m7 12 3 3 7-7"/><circle cx="12" cy="12" r="9"/>',
+  };
+  const icon = name => `<svg class="travel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${iconPaths[name] || iconPaths.all}</svg>`;
+  function saveTravel() {
+    if (externalChange) return false;
+    const ok = store.save();
+    $('#travel-storage-alert').textContent = store.warning;
+    $('#travel-storage-alert').hidden = !store.warning;
+    return ok;
+  }
+  function filtered() {
+    const p = store.state.prefs, q = search.trim().toLocaleLowerCase();
+    return TRAVEL_PHRASES.filter(item => (p.cat === 'all' || p.cat === item.cat) &&
+      (!p.onlyStars || store.state.stars[item.id]) && (!q || [item.word, item.reading, item.meaning, item.ko, item.tip].join(' ').toLocaleLowerCase().includes(q)));
+  }
+  function detailsHTML(p, full = false) {
+    return `<p class="travel-jp" lang="ja"${full ? ' id="travel-full-jp"' : ''}>${escapeHtml(p.word)}</p>
+      <p class="travel-reading" lang="ja">${escapeHtml(p.reading)}</p>
+      <p class="travel-meaning">${escapeHtml(p.meaning)}</p>
+      <p class="travel-ko"><span class="travel-reading-label">발음</span>${escapeHtml(p.ko)}</p>
+      <p class="travel-tip"><span aria-hidden="true">TIP</span>${escapeHtml(p.tip)}</p>`;
+  }
+  function renderList() {
+    const list = filtered();
+    $('#travel-list-count').textContent = `${list.length}개`;
+    $('#travel-quiz-start').disabled = !list.length;
+    $('#travel-only-stars').setAttribute('aria-pressed', String(store.state.prefs.onlyStars));
+    $$('#travel-categories button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.travelCat === store.state.prefs.cat)));
+    $('#travel-list').innerHTML = list.length ? list.map(p => `<article class="card travel-phrase" role="listitem" data-travel-id="${p.id}" data-category="${p.cat}">
+      <div class="travel-phrase-head"><span class="travel-cat-label">${icon(p.cat)}${TRAVEL_CATS[p.cat]}<span class="travel-phrase-number">${p.id.split('-').pop()}</span></span>
+      <button class="travel-star" data-travel-star="${p.id}" aria-pressed="${!!store.state.stars[p.id]}" aria-label="${escapeHtml(p.meaning)} 즐겨찾기">${icon('star')}</button></div>
+      ${detailsHTML(p)}<div class="travel-actions"><button class="btn btn-secondary travel-play" data-travel-speak="${p.id}">${icon('sound')}듣기</button><button class="btn btn-secondary" data-travel-speak="${p.id}" data-slow="true">천천히</button><button class="btn btn-ghost" data-travel-full="${p.id}">${icon('expand')}크게 보기</button></div></article>`).join('')
+      : '<p class="travel-empty">해당하는 문장이 없어요.<br>다른 검색어를 쓰거나 즐겨찾기 필터를 꺼 보세요.</p>';
+  }
+  function renderSummary() {
+    const s = stats();
+    $('#travel-trip-label').textContent = C.tripLabel(C.dayKey());
+    $('#travel-goal-time').textContent = `${timeText(s.seconds)} / 10:00`;
+    $('#travel-daily-progress').value = s.seconds;
+    $('#travel-learned').textContent = s.learned;
+    $('#travel-due').textContent = s.due;
+    $('#travel-stars').textContent = s.starred;
+    $('#travel-daily-start').textContent = s.done ? '오늘 목표 완료 · 더 복습하기' : s.seconds > 0 ? '오늘 10분 이어하기' : '오늘 10분 시작하기';
+  }
+  function voiceInfo() {
+    if (ANDROID) {
+      let ready = true;
+      try { if (typeof ANDROID.isTtsReady === 'function') ready = ANDROID.isTtsReady(); } catch (_) { ready = false; }
+      return { usable: ready, native: true, voice: null,
+        message: ready ? '기기 일본어 음성을 사용할 수 있어요. 오프라인 사용 가능 여부는 비행기 모드에서 확인해 주세요.' : '기기의 일본어 음성이 준비되지 않았어요. 일본어 음성 데이터를 설치한 뒤 다시 시험해 주세요.' };
+    }
+    if (!Speech.supported) return { usable: false, message: '이 브라우저는 듣기를 지원하지 않아요. 문장과 뜻 퀴즈를 이용해 주세요.' };
+    const voices = speechSynthesis.getVoices().filter(v => /^ja(?:-|_|$)/i.test(v.lang));
+    const local = voices.filter(v => v.localService);
+    const selected = Speech.voice && voices.find(v => v.voiceURI === Speech.voice.voiceURI);
+    const voice = navigator.onLine === false ? local.find(v => v.voiceURI === selected?.voiceURI) || local[0] : selected || local[0] || voices[0];
+    if (!voice) return { usable: false, message: navigator.onLine === false ? '오프라인 일본어 음성을 찾지 못했어요. 문장·뜻 퀴즈는 사용할 수 있어요.' : '일본어 음성을 찾는 중이거나 설치가 필요해요. 기기 음성 설정 후 다시 시험해 주세요.' };
+    return { usable: true, voice, message: voice.localService ? '기기 내 일본어 음성이 있어요. 출발 전에 비행기 모드에서도 소리를 확인해 주세요.' : '현재 일본어 음성은 인터넷이 필요할 수 있어요. 오프라인 듣기에는 기기 내 일본어 음성이 필요해요.' };
+  }
+  function renderVoice() { $('#travel-voice-status').textContent = voiceInfo().message; }
+  function stopAudio() {
+    lastVoiceToken++;
+    if (Speech.pendingTimer) { clearTimeout(Speech.pendingTimer); Speech.pendingTimer = null; }
+    if (Speech.supported) speechSynthesis.cancel();
+    if (Player.pendingTimer) { clearTimeout(Player.pendingTimer); Player.pendingTimer = null; }
+    Player.generation = (Player.generation || 0) + 1;
+    if (Player.el) Player.el.pause();
+    // v7 Android bridge에는 음성 중단 API가 없어요. 짧은 한 문장씩만 요청합니다.
+  }
+  function speakPhrase(p, slow = false, onFail = null) {
+    const info = voiceInfo();
+    renderVoice();
+    if (!info.usable) { toast(info.message); if (onFail) onFail(); return false; }
+    stopAudio();
+    const token = lastVoiceToken;
+    try {
+      Speech.tts(p.word, 0, { voice: info.voice, rate: Math.max(.5, Math.min(1.5, state.settings.rate * (slow ? .72 : 1))),
+        onError: event => {
+          if (token !== lastVoiceToken || event.error === 'canceled' || event.error === 'interrupted') return;
+          toast('음성을 재생하지 못했어요. 기기 음성 설정을 확인해 주세요.');
+          if (onFail) onFail();
+        } });
+      return true;
+    } catch (_) { toast('음성을 시작하지 못했어요. 다시 시험해 주세요.'); if (onFail) onFail(); return false; }
+  }
+  async function offlineMessage(prepare) {
+    if (ANDROID) return { native: true };
+    if (!('serviceWorker' in navigator) || !window.isSecureContext) throw new Error('오프라인 저장은 HTTPS 또는 localhost에서 사용할 수 있어요.');
+    let controller = navigator.serviceWorker.controller;
+    if (!controller) {
+      const ready = await Promise.race([
+        navigator.serviceWorker.ready,
+        new Promise((_, reject) => setTimeout(() => reject(new Error('앱 저장이 아직 준비되지 않았어요. 인터넷 연결을 확인하고 다시 눌러 주세요.')), 10000)),
+      ]);
+      controller = navigator.serviceWorker.controller || ready.active;
+    }
+    if (!controller) throw new Error('오프라인 저장을 시작할 수 없어요. 새로고침 후 다시 확인해 주세요.');
+    return new Promise((resolve, reject) => {
+      const channel = new MessageChannel();
+      const timeout = setTimeout(() => { channel.port1.close(); reject(new Error('오프라인 저장 확인 시간이 지났어요. 연결을 확인한 뒤 다시 눌러 주세요.')); }, prepare ? 25000 : 5000);
+      channel.port1.onmessage = event => { clearTimeout(timeout); channel.port1.close(); resolve(event.data); };
+      controller.postMessage({ type: prepare ? 'TRAVEL_CACHE_PREPARE' : 'TRAVEL_CACHE_STATUS' }, [channel.port2]);
+    });
+  }
+  async function checkOffline(prepare = false) {
+    if (offlineBusy) return;
+    offlineBusy = true;
+    $('#travel-offline-prepare').disabled = true;
+    $('#travel-offline-status').textContent = prepare ? '문장·퀴즈 파일을 확인하고 저장하고 있어요…' : '오프라인 저장 상태를 확인하고 있어요…';
+    try {
+      const r = await offlineMessage(prepare);
+      $('#travel-offline-status').textContent = r.native ? '앱에 포함된 문장·퀴즈는 오프라인으로 열려요. 소리는 아래에서 따로 시험해 주세요.' :
+        r.ready ? '문장·발음·퀴즈 저장 완료. 인터넷 없이 다시 열 수 있어요.' : r.error || `저장이 아직 끝나지 않았어요 (${r.missing?.length || 0}개 파일). 인터넷 연결 후 오프라인 준비를 눌러 주세요.`;
+    } catch (error) { $('#travel-offline-status').textContent = error.message; }
+    finally { offlineBusy = false; $('#travel-offline-prepare').disabled = false; }
+  }
+  function touch() { timer.interacted = performance.now(); }
+  function paintTimer() {
+    if (!session || session.type !== 'daily') return;
+    const s = C.summary(store.state, TRAVEL_PHRASES, session.day);
+    $('#travel-timer').textContent = timeText(Math.ceil(C.GOAL_SECONDS - s.seconds));
+    $('#travel-session-progress').value = s.seconds;
+    $('#travel-pause').textContent = timer.running ? '잠깐 쉬기' : '이어서 하기';
+    $$('#travel-options button').forEach(b => { b.disabled = session.answered || !timer.running || (session.question?.mode === 'listen' && !session.listened); });
+  }
+  function pause(message = '잠깐 쉬는 중이에요. 이어서 하기를 누르면 시간이 다시 가요.', credit = true) {
+    if (timer.running && credit) tick();
+    timer.running = false;
+    saveTravel();
+    $('#travel-pause-message').textContent = message;
+    paintTimer();
+  }
+  function resume() {
+    if (!session || session.type !== 'daily' || session.finished) return;
+    if (session.day !== C.dayKey()) { session = null; render(); toast('새로운 날이에요. 오늘 10분 복습을 시작해 주세요.'); return; }
+    timer.running = true; timer.lastMono = performance.now(); timer.lastWall = Date.now(); touch();
+    $('#travel-pause-message').textContent = '화면을 떠나거나 1분 동안 조작이 없으면 쉬어 가요.';
+    paintTimer();
+  }
+  function tick() {
+    if (!timer.running || !session || session.finished) return;
+    const mono = performance.now(), wall = Date.now(), elapsed = mono - timer.lastMono;
+    const oldWall = timer.lastWall;
+    timer.lastMono = mono; timer.lastWall = wall;
+    if (document.hidden || currentView !== 'travel' || !document.hasFocus()) { pause('화면을 떠나 잠시 쉬고 있어요. 이어서 하기를 눌러 주세요.', false); return; }
+    if (elapsed > 5000 || elapsed < 0 || Math.abs((wall - oldWall) - elapsed) > 2000) { pause('잠시 멈춘 시간을 제외했어요. 이어서 하기를 눌러 주세요.', false); return; }
+    if (mono - timer.interacted > 60000) { pause('1분 동안 조작이 없어 쉬는 중이에요. 이어서 하기를 눌러 주세요.', false); return; }
+    C.addStudyTime(store.state, oldWall, Math.min(wall, oldWall + elapsed));
+    if (++saveTicks % 5 === 0) saveTravel();
+    if (session.day !== C.dayKey(wall)) { pause('날짜가 바뀌었어요. 목록에서 오늘 복습을 새로 시작해 주세요.', false); return; }
+    paintTimer();
+    if (stats().done) finishSession(true);
+  }
+  function startSession(type) {
+    if (externalChange) return;
+    stopAudio();
+    const day = C.dayKey();
+    const list = type === 'daily' ? TRAVEL_PHRASES : filtered();
+    if (!list.length) { toast('먼저 연습할 문장을 골라 주세요.'); return; }
+    if (type === 'daily' && stats().done) type = 'extra';
+    const mode = type === 'quiz' ? $('#travel-quiz-mode').value : 'meaning';
+    if (mode === 'listen' && !voiceInfo().usable) { toast(voiceInfo().message); $('#travel-offline-help').open = true; return; }
+    const queue = type === 'quiz' ? C.shuffled(list).slice(0, 10).map(p => p.id) : C.reviewQueue(TRAVEL_PHRASES, store.state, day, 10);
+    session = { type, day, mode, queue, index: 0, number: 0, correct: 0, total: 0, answered: false, listened: false, finished: false };
+    $('#travel-dashboard').hidden = true;
+    $('#travel-session').hidden = false;
+    $('#travel-timer-panel').hidden = type !== 'daily';
+    $('#travel-question-area').hidden = false;
+    $('#travel-result').hidden = true;
+    $('#travel-session-title').textContent = type === 'daily' ? '오늘의 10분 복습' : type === 'extra' ? '목표 달성 후 추가 복습' : mode === 'listen' ? '듣고 뜻 고르기' : mode === 'reverse' ? '뜻을 보고 일본어 고르기' : '일본어를 보고 뜻 고르기';
+    nextQuestion();
+    if (type === 'daily') resume();
+    window.scrollTo(0, 0);
+  }
+  function nextQuestion() {
+    if (!session || session.finished) return;
+    stopAudio();
+    const s = session;
+    if (s.index >= s.queue.length) {
+      if (s.type !== 'daily') { finishSession(false); return; }
+      s.queue = C.reviewQueue(TRAVEL_PHRASES, store.state, C.dayKey(), 10); s.index = 0;
+    }
+    const p = TRAVEL_BY_ID[s.queue[s.index]];
+    const mode = s.type === 'daily' && s.number % 2 ? 'reverse' : s.mode;
+    s.question = C.question(TRAVEL_PHRASES, p, mode); s.answered = false; s.listened = false; s.number++;
+    $('#travel-session-count').textContent = s.type === 'daily' ? `${s.number}번째 표현 · ${s.correct}/${s.total} 정답` : `${s.index + 1} / ${s.queue.length}문제`;
+    $('#travel-question-category').textContent = TRAVEL_CATS[p.cat];
+    $('#travel-question-text').textContent = mode === 'listen' ? '문장을 듣고 알맞은 뜻을 골라 주세요.' : mode === 'reverse' ? p.meaning : p.word;
+    $('#travel-question-text').lang = mode === 'meaning' ? 'ja' : 'ko';
+    $('#travel-question-reading').textContent = mode === 'meaning' ? p.reading : '';
+    $('#travel-question-audio').hidden = mode === 'reverse';
+    $('#travel-listen').textContent = mode === 'listen' ? '문장 듣고 시작하기' : '문장 듣기';
+    $('#travel-listen-hint').textContent = mode === 'listen' ? '듣기를 누르면 답을 고를 수 있어요.' : '알맞은 답을 하나 골라 주세요.';
+    $('#travel-options').innerHTML = s.question.options.map(o => `<button class="travel-option" data-travel-answer="${o.id}"${mode === 'listen' ? ' disabled' : ''}${mode === 'reverse' ? ' lang="ja"' : ''}>${escapeHtml(o.label)}</button>`).join('');
+    $('#travel-feedback').hidden = true; $('#travel-feedback').innerHTML = '';
+    $('#travel-next').hidden = true;
+    paintTimer();
+    $('#travel-question-text').focus({ preventScroll: true });
+    if (s.number > 1) $('#travel-question-area').scrollIntoView({ block: 'start' });
+  }
+  function answer(id) {
+    if (externalChange) return;
+    const s = session;
+    if (!s || s.finished || s.answered || (s.type === 'daily' && !timer.running) || (s.question.mode === 'listen' && !s.listened)) return;
+    if (!s.question.options.some(o => o.id === id)) return;
+    if (s.day !== C.dayKey()) {
+      if (s.type === 'daily') pause('날짜가 바뀌었어요. 목록에서 오늘 복습을 새로 시작해 주세요.', false);
+      else { exitSession(); toast('새로운 날이에요. 퀴즈를 다시 시작해 주세요.'); }
+      return;
+    }
+    s.answered = true; // 더블 탭이 기록을 두 번 늘리지 않도록 먼저 잠급니다.
+    touch();
+    const correct = id === s.question.answerId, p = TRAVEL_BY_ID[s.question.answerId];
+    C.grade(store.state, p.id, correct);
+    s.total++; if (correct) s.correct++;
+    saveTravel();
+    $$('#travel-options button').forEach(b => {
+      b.disabled = true;
+      if (b.dataset.travelAnswer === p.id) { b.classList.add('is-correct'); b.textContent = `✓ 정답 · ${b.textContent}`; }
+      else if (b.dataset.travelAnswer === id) { b.classList.add('is-wrong'); b.textContent = `다시 보기 · ${b.textContent}`; }
+    });
+    $('#travel-feedback').innerHTML = `<p id="travel-feedback-status"><strong>${correct ? '맞았어요!' : '이 표현을 한 번 더 익혀 봐요.'}</strong></p>${detailsHTML(p)}<div class="travel-actions"><button class="btn btn-secondary" data-travel-speak="${p.id}">정답 문장 듣기</button><button class="btn btn-secondary" data-travel-speak="${p.id}" data-slow="true">천천히 듣기</button></div>`;
+    $('#travel-feedback').hidden = false;
+    $('#travel-next').textContent = s.type !== 'daily' && s.index + 1 >= s.queue.length ? '결과 보기' : '다음 표현';
+    $('#travel-next').hidden = false;
+    Sfx.play(correct);
+  }
+  function finishSession(goalDone) {
+    if (!session || session.finished) return;
+    timer.running = false; session.finished = true; stopAudio(); saveTravel();
+    $('#travel-question-area').hidden = true; $('#travel-timer-panel').hidden = true;
+    $('#travel-result').hidden = false;
+    $('#travel-result').innerHTML = `<div class="travel-result-icon">${icon('check')}</div><p class="eyebrow">${goalDone ? '오늘의 10분을 채웠어요' : '복습을 마쳤어요'}</p><h3>${goalDone ? '오사카에 한 걸음 더 가까이' : '한 문장씩 익숙해지고 있어요'}</h3><strong>${session.correct} <span>/ ${session.total}</span></strong><p class="muted">이번 연습의 정답 수예요.<br>틀린 표현은 다음 복습에서 먼저 만나게 돼요.</p><button class="btn btn-primary btn-block" id="travel-result-back">문장 목록으로</button>`;
+    $('#travel-result-back').addEventListener('click', exitSession);
+    $('#travel-result-back').focus();
+  }
+  function exitSession() {
+    if (timer.running) pause();
+    session = null; stopAudio(); render();
+  }
+  function lockAfterExternalChange() {
+    $('#travel-storage-alert').textContent = '다른 창에서 여행 기록이 바뀌었어요. 이 창을 새로고침해 최신 기록으로 이어가 주세요.';
+    $('#travel-storage-alert').hidden = false;
+    $$('#view-travel button, #view-travel select, #view-travel input').forEach(b => b.disabled = true);
+    $('#view-travel [data-go="home"]').disabled = false;
+  }
+  function render() {
+    $('#travel-dashboard').hidden = !!session;
+    $('#travel-session').hidden = !session;
+    renderSummary(); renderVoice();
+    if (!session) renderList();
+    else paintTimer();
+    if (!externalChange) { $('#travel-storage-alert').textContent = store.warning; $('#travel-storage-alert').hidden = !store.warning; }
+    if (externalChange) lockAfterExternalChange();
+  }
+  function leave() {
+    if (timer.running) pause('다른 화면을 보는 동안 쉬고 있어요. 이어서 하기를 눌러 주세요.');
+    stopAudio();
+    if ($('#travel-full-dialog').open) $('#travel-full-dialog').close();
+  }
+  $('#travel-categories').innerHTML = [['all', '전체'], ...Object.entries(TRAVEL_CATS)].map(([key, label]) => `<button data-travel-cat="${key}" aria-pressed="${key === store.state.prefs.cat}"><span class="travel-category-icon">${icon(key)}</span><span>${label}</span><span class="travel-category-count">${key === 'all' ? 100 : 20}</span></button>`).join('');
+  $('#travel-quiz-mode').value = store.state.prefs.quizMode;
+  $('#travel-categories').addEventListener('click', e => {
+    const b = e.target.closest('[data-travel-cat]'); if (!b) return;
+    store.state.prefs.cat = b.dataset.travelCat; saveTravel(); renderList();
+  });
+  $('#travel-search').addEventListener('input', e => { search = e.target.value; renderList(); });
+  $('#travel-only-stars').addEventListener('click', () => { store.state.prefs.onlyStars = !store.state.prefs.onlyStars; saveTravel(); renderList(); });
+  $('#travel-quiz-mode').addEventListener('change', e => { store.state.prefs.quizMode = e.target.value; saveTravel(); });
+  root.addEventListener('click', e => {
+    if (externalChange) return;
+    touch();
+    const star = e.target.closest('[data-travel-star]');
+    if (star) {
+      const id = star.dataset.travelStar;
+      if (store.state.stars[id]) delete store.state.stars[id]; else store.state.stars[id] = true;
+      saveTravel(); renderSummary(); renderList(); return;
+    }
+    const say = e.target.closest('[data-travel-speak]');
+    if (say) { const p = TRAVEL_BY_ID[say.dataset.travelSpeak]; if (p) speakPhrase(p, say.dataset.slow === 'true'); return; }
+    const full = e.target.closest('[data-travel-full]');
+    if (full) { const p = TRAVEL_BY_ID[full.dataset.travelFull]; $('#travel-full-content').innerHTML = detailsHTML(p, true); $('#travel-full-dialog').showModal(); return; }
+    const choice = e.target.closest('[data-travel-answer]'); if (choice) answer(choice.dataset.travelAnswer);
+  });
+  root.addEventListener('keydown', touch);
+  root.addEventListener('pointerdown', touch);
+  $('#travel-daily-start').addEventListener('click', () => startSession('daily'));
+  $('#travel-quiz-start').addEventListener('click', () => startSession('quiz'));
+  $('#travel-pause').addEventListener('click', () => timer.running ? pause() : resume());
+  $('#travel-next').addEventListener('click', () => {
+    if (!session?.answered || session.finished || (session.type === 'daily' && !timer.running)) return;
+    session.index++; nextQuestion();
+  });
+  const listenQuestion = slow => {
+    if (!session || session.finished) return;
+    const s = session, token = s.number;
+    const failed = () => {
+      if (session !== s || token !== s.number || s.answered) return;
+      s.listened = false;
+      if (s.question.mode === 'listen') {
+        $$('#travel-options button').forEach(b => b.disabled = true);
+        $('#travel-listen-hint').textContent = '소리를 재생하지 못했어요. 다시 듣거나 목록에서 뜻 퀴즈로 바꿔 주세요.';
+      }
+    };
+    if (speakPhrase(TRAVEL_BY_ID[s.question.answerId], slow, failed)) {
+      s.listened = true;
+      if (!s.answered) {
+        $$('#travel-options button').forEach(b => b.disabled = s.type === 'daily' && !timer.running);
+        $('#travel-listen-hint').textContent = '들었던 문장의 뜻을 골라 주세요. 다시 들어도 괜찮아요.';
+      }
+    }
+  };
+  $('#travel-listen').addEventListener('click', () => listenQuestion(false));
+  $('#travel-listen-slow').addEventListener('click', () => listenQuestion(true));
+  $('#travel-session-exit').addEventListener('click', exitSession);
+  $('#travel-offline-prepare').addEventListener('click', () => checkOffline(true));
+  $('#travel-voice-test').addEventListener('click', () => speakPhrase(TRAVEL_PHRASES[0]));
+  $('#travel-offline-help').addEventListener('toggle', () => { if ($('#travel-offline-help').open) { renderVoice(); checkOffline(false); } });
+  $('#travel-export').addEventListener('click', () => {
+    const text = store.exportBackup(), filename = `harukana-travel-${C.dayKey()}.json`;
+    if (ANDROID && typeof ANDROID.shareFile === 'function') { ANDROID.shareFile(filename, text); toast('여행 기록을 보관할 곳을 골라 주세요.'); return; }
+    const blob = new Blob([text], { type: 'application/json' }); const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  });
+  $('#travel-import').addEventListener('click', () => $('#travel-import-file').click());
+  $('#travel-import-file').addEventListener('change', async e => {
+    const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+    if (file.size > 2 * 1024 * 1024) { toast('여행 기록 파일은 2MB 이하만 불러올 수 있어요.'); return; }
+    try {
+      const text = await file.text();
+      const data = JSON.parse(text);
+      if (data.app !== 'harukana-travel' || data.version !== 1) throw new Error('여행 회화 기록 파일이 아니에요.');
+      if (!await confirmBox('여행 기록을 불러올까요?', '현재 여행 진도·즐겨찾기·복습 시간은 파일의 기록으로 바뀌어요. 기본 학습 기록과 테마는 유지돼요.', '불러오기')) return;
+      if (externalChange) throw new Error('다른 창에서 기록이 바뀌었어요. 새로고침 후 다시 불러와 주세요.');
+      store.importBackup(text); session = null; timer.running = false;
+      $('#travel-quiz-mode').value = store.state.prefs.quizMode;
+      render(); toast('여행 기록을 불러왔어요.');
+    } catch (error) { toast(error.message || '여행 기록을 불러오지 못했어요.'); }
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { if (timer.running) pause('화면을 닫아 쉬는 중이에요. 이어서 하기를 눌러 주세요.', false); stopAudio(); }
+    else if (currentView === 'travel') { renderSummary(); renderVoice(); if (session?.type === 'daily') paintTimer(); }
+  });
+  window.addEventListener('blur', () => { if (timer.running) pause('다른 창을 보는 동안 쉬고 있어요. 이어서 하기를 눌러 주세요.', false); });
+  window.addEventListener('pagehide', () => { timer.running = false; saveTravel(); stopAudio(); });
+  window.addEventListener('online', () => { renderVoice(); if (currentView === 'travel') checkOffline(false); });
+  window.addEventListener('offline', renderVoice);
+  // 다른 탭의 여행 기록 변경을 오래된 메모리로 덮어쓰지 않아요.
+  window.addEventListener('storage', event => {
+    if (event.key !== C.STORAGE_KEY) return;
+    timer.running = false; externalChange = true; stopAudio();
+    lockAfterExternalChange();
+  });
+  if (Speech.supported) speechSynthesis.addEventListener('voiceschanged', renderVoice);
+  setInterval(tick, 1000);
+  renderers.travel = render;
+  return { leave };
+})();
+
 
 // 시작!
 applyTheme();

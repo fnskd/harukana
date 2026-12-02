@@ -10,8 +10,8 @@
   <link rel="manifest" href="manifest.json">
   <!-- 이 앱은 밝은/어두운 화면을 직접 지원해요 (삼성 인터넷이 화면을 억지로 뒤집지 않게) -->
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#FDE8EF" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#1C1218" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#FFF5F8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#181522" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="icons/icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -25,11 +25,22 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Klee+One:wght@400;600&family=Noto+Sans+KR:wght@400;500;700&display=swap">
 
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="ui.css">
+  <link rel="stylesheet" href="travel.css">
+  <link rel="stylesheet" href="recordings.css">
 </head>
 <body>
   <a class="skip-link" href="#main">본문으로 건너뛰기</a>
   <div class="sakura" id="sakura" aria-hidden="true"></div>
   <main class="app" id="main">
+    <div class="ui-utility">
+      <p class="ui-season"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 14C8-1 1 10 8 16c-14 2-7 15 1 9 1 14 15 9 13 0 14 5 15-9 5-10C29 2 16 1 16 14Z" fill="currentColor"/><circle cx="16" cy="18" r="3" fill="var(--surface-solid)"/></svg><span>하루 한 걸음, 일본어</span></p>
+      <div class="ui-theme-control" role="group" aria-label="화면 테마 선택">
+        <button type="button" data-ui-theme="auto" aria-label="시스템에 맞춰 자동 테마" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="4" y="4" width="16" height="12" rx="3"/><path d="M9 20h6m-3-4v4" stroke-linecap="round"/></svg><span>자동</span></button>
+        <button type="button" data-ui-theme="light" aria-label="사쿠라 밝은 테마" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" stroke-linecap="round"/></svg><span>사쿠라</span></button>
+        <button type="button" data-ui-theme="dark" aria-label="밤벚꽃 어두운 테마" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20.5 14.2A8.7 8.7 0 0 1 9.8 3.5a8.8 8.8 0 1 0 10.7 10.7Z" stroke-linejoin="round"/></svg><span>밤벚꽃</span></button>
+      </div>
+    </div>
 
     <!-- =================== 1. 홈 =================== -->
     <section class="view" id="view-home" aria-labelledby="home-title">
@@ -42,6 +53,52 @@
           <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
         </button>
       </header>
+
+      <div class="card travel-entry">
+        <span class="travel-seal" lang="ja" aria-hidden="true">旅</span>
+        <div class="travel-entry-text"><p class="eyebrow">12.24 — 12.27 · OSAKA</p><h2 class="h2">다음 목적지는, 오사카.</h2><p class="muted small">여행에서 바로 꺼내 쓰는 100문장</p><button class="btn btn-primary" data-go="travel">여행 회화 열기 </button></div>
+        <svg class="travel-osaka-art" viewBox="0 0 260 220" fill="none" aria-hidden="true">
+              <circle class="art-sun" cx="173" cy="78" r="50"/>
+              <circle class="art-orbit" cx="164" cy="104" r="88" stroke-dasharray="2 7"/>
+              <path class="art-cloud" d="M56 64h25m-13-7h27M193 32h31m-11-7h22" stroke-linecap="round"/>
+              <path class="art-flight" d="M38 38c32-27 61-19 94-1" stroke-dasharray="4 5" stroke-linecap="round"/>
+              <path class="art-plane" d="m136 37 14-4-9-5-3-10-5 1 2 10-11 1 1 4 12 1-1 2Z"/>
+              <path class="art-hill" d="M31 184c28-40 53-25 71-33 30-13 49-23 77-9 27 12 45 18 68 42"/>
+              <path class="art-base" d="m109 170 10-33h68l10 33Z"/>
+              <path class="art-wall" d="M121 103h65v39h-65zM130 77h47v29h-47zM138 55h31v24h-31z"/>
+              <path class="art-roof" d="m111 105 42-20 43 20h-85Zm12-28 30-18 32 18h-62Zm10-23 20-15 22 15h-42Z"/>
+              <path class="art-line" d="M145 66v7m15-7v7m-23 18v9m16-9v9m15-9v9m-38 17v10m15-10v10m16-10v10m16-10v10" stroke-linecap="round"/>
+              <path class="art-roof" d="M108 139h91l-8-10h-75Z"/>
+              <path class="art-bridge" d="M25 178h208M36 178v-10m20 10v-10m20 10v-10m20 10v-10m20 10v-10m20 10v-10m20 10v-10m20 10v-10m20 10v-10m20 10v-10M30 166h198" stroke-linecap="round"/>
+              <path class="art-water" d="M48 193h49m13 0h90M77 203h83m12 0h26" stroke-linecap="round"/>
+              <g class="art-blossom"><circle cx="219" cy="117" r="5"/><circle cx="227" cy="113" r="5"/><circle cx="233" cy="120" r="5"/><circle cx="228" cy="128" r="5"/><circle cx="219" cy="126" r="5"/></g>
+              <path class="art-stem" d="m225 123-7 39M221 144l17-13" stroke-linecap="round"/>
+              <rect class="art-stamp" x="46" y="100" width="39" height="48" rx="7" transform="rotate(-9 46 100)"/>
+              <text class="art-stamp-text" x="56" y="119" transform="rotate(-9 56 119)">大</text><text class="art-stamp-text" x="58" y="136" transform="rotate(-9 58 136)">阪</text>
+            </svg>
+        <span class="travel-entry-destination" aria-hidden="true">OSAKA · 2026</span>
+      </div>
+
+      <section class="card recording-card" id="recording-card" aria-labelledby="recording-title">
+        <div class="recording-heading">
+          <div>
+            <p class="eyebrow">나만의 듣기</p>
+            <h2 class="h2" id="recording-title">내 음성 자료</h2>
+          </div>
+          <span class="recording-tag">기기 파일</span>
+        </div>
+        <div class="recording-track">
+          <span class="recording-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 13v-2a8 8 0 0 1 16 0v2" stroke-linecap="round"/><rect x="3" y="11" width="4" height="8" rx="2"/><rect x="17" y="11" width="4" height="8" rx="2"/></svg></span>
+          <div class="recording-track-text"><strong id="recording-filename">아직 선택한 파일이 없어요</strong><p class="muted small">MP3 · M4A · WAV 등 음성 파일</p></div>
+        </div>
+        <div class="recording-actions">
+          <button class="btn btn-secondary btn-sm" id="recording-choose" type="button" aria-controls="recording-audio">기기에서 음성 선택</button>
+          <input id="recording-file" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.opus,.flac,.webm" aria-label="기기에서 음성 파일 선택" hidden>
+        </div>
+        <audio id="recording-audio" controls preload="none" aria-label="선택한 음성 자료" aria-describedby="recording-note recording-status">이 브라우저는 오디오 재생을 지원하지 않아요.</audio>
+        <p class="recording-status" id="recording-status" role="status" aria-live="polite">먼저 기기에서 음성 파일을 선택해 주세요.</p>
+        <p class="recording-note" id="recording-note">파일은 업로드하지 않아요. 다시 열면 파일을 선택해 주세요. 일본어 학습 듣기는 기존 음성을 사용해요.</p>
+      </section>
 
       <!-- 홈 화면 설치 안내 (설치할 수 있을 때만 보여요) -->
       <div class="card install-card" id="install-card" hidden>
@@ -396,7 +453,7 @@
         <p class="write-ask"><span id="write-ask-main">카 · ka</span><span class="muted small" id="write-ask-sub">흐린 글자를 따라 써 보세요</span></p>
         <div class="write-pad" id="write-pad">
           <div class="write-guide" id="write-guide" aria-hidden="true">か</div>
-          <canvas id="write-canvas" aria-label="손가락이나 마우스로 글자를 쓰는 칸"></canvas>
+          <canvas id="write-canvas" aria-label="손가락·마우스·S펜으로 글자를 쓰는 칸"></canvas>
         </div>
         <div class="write-tools">
           <button class="btn btn-ghost btn-sm" id="write-sound">
@@ -693,8 +750,8 @@
         <p class="setting-label">화면 테마</p>
         <div class="segmented" id="set-theme">
           <button data-value="auto">자동</button>
-          <button data-value="light">밝게</button>
-          <button data-value="dark">어둡게</button>
+          <button data-value="light">사쿠라</button>
+          <button data-value="dark">밤벚꽃</button>
         </div>
         <p class="muted small">"자동"은 휴대폰의 다크 모드 설정을 따라가요.</p>
       </div>
@@ -703,7 +760,7 @@
         <h3 class="h3">기록 백업</h3>
         <p class="muted small">기록은 이 브라우저에만 저장돼요. 휴대폰을 바꾸거나 다른 기기에서 이어 하려면 파일로 저장해 두세요.</p>
         <div class="answer-row">
-          <button class="btn btn-secondary" id="backup-export">파일로 저장</button>
+          <button class="btn btn-secondary" id="backup-export">기본 기록 저장</button>
           <button class="btn btn-secondary" id="backup-import">파일 불러오기</button>
         </div>
         <input type="file" id="backup-file" accept="application/json,.json" hidden>
@@ -712,7 +769,7 @@
       <div class="card setting">
         <h3 class="h3">기록 지우기</h3>
         <p class="muted small">외운 것, 틀린 것, 즐겨찾기, 연속 공부일수가 모두 지워져요. 설정은 그대로 남아요.</p>
-        <button class="btn btn-danger btn-block" id="set-reset">모든 기록 지우기</button>
+        <button class="btn btn-danger btn-block" id="set-reset">기본 학습 기록 지우기</button>
       </div>
 
       <p class="footnote muted small">하루가나 v7 · 글자 208자 · N5 단어 <span id="st-vocab-n"></span>개<span id="pack-credit"></span><br>기록은 이 브라우저에만 저장돼요.</p>
@@ -749,10 +806,115 @@
       <div id="videos-body"></div>
       <p class="footnote muted small">영상은 유튜브에서 열려요 (인터넷 연결 필요).<br>2026년 11월에 영상이 있는 것을 확인했어요. 영상은 각 채널의 것이에요.</p>
     </section>
+    <!-- 여행 회화: 기존 다섯 탭은 유지하고 홈 바로가기에서 열어요. -->
+    <section class="view" id="view-travel" aria-labelledby="travel-title" hidden>
+      <header class="page-head travel-head">
+        <button class="icon-btn" data-go="home" aria-label="홈으로 돌아가기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m14 6-6 6 6 6M8 12h12" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div><p class="eyebrow">하루가나 · 여행 회화</p><h1 id="travel-title" class="h1">오사카에서 한마디</h1></div>
+        <span class="travel-head-mark" lang="ja" aria-hidden="true">旅</span>
+      </header>
+      <p id="travel-storage-alert" class="travel-warning" role="status" hidden></p>
+      <div id="travel-dashboard">
+        <div class="travel-overview">
+          <section class="card travel-hero" aria-labelledby="travel-hero-title">
+            <div class="travel-hero-copy">
+              <p class="travel-kicker">OSAKA · TRAVEL JOURNAL</p>
+              <h2 id="travel-hero-title">오사카에서,<br>자신 있게 한마디.</h2>
+              <p class="travel-hero-description">공항부터 골목 식당까지<br>여행에 꼭 필요한 100문장</p>
+            </div>
+            <svg class="travel-osaka-art" viewBox="0 0 260 220" fill="none" aria-hidden="true">
+              <circle class="art-sun" cx="173" cy="78" r="50"/>
+              <circle class="art-orbit" cx="164" cy="104" r="88" stroke-dasharray="2 7"/>
+              <path class="art-cloud" d="M56 64h25m-13-7h27M193 32h31m-11-7h22" stroke-linecap="round"/>
+              <path class="art-flight" d="M38 38c32-27 61-19 94-1" stroke-dasharray="4 5" stroke-linecap="round"/>
+              <path class="art-plane" d="m136 37 14-4-9-5-3-10-5 1 2 10-11 1 1 4 12 1-1 2Z"/>
+              <path class="art-hill" d="M31 184c28-40 53-25 71-33 30-13 49-23 77-9 27 12 45 18 68 42"/>
+              <path class="art-base" d="m109 170 10-33h68l10 33Z"/>
+              <path class="art-wall" d="M121 103h65v39h-65zM130 77h47v29h-47zM138 55h31v24h-31z"/>
+              <path class="art-roof" d="m111 105 42-20 43 20h-85Zm12-28 30-18 32 18h-62Zm10-23 20-15 22 15h-42Z"/>
+              <path class="art-line" d="M145 66v7m15-7v7m-23 18v9m16-9v9m15-9v9m-38 17v10m15-10v10m16-10v10m16-10v10" stroke-linecap="round"/>
+              <path class="art-roof" d="M108 139h91l-8-10h-75Z"/>
+              <path class="art-bridge" d="M25 178h208M36 178v-10m20 10v-10m20 10v-10m20 10v-10m20 10v-10m20 10v-10m20 10v-10m20 10v-10m20 10v-10m20 10v-10M30 166h198" stroke-linecap="round"/>
+              <path class="art-water" d="M48 193h49m13 0h90M77 203h83m12 0h26" stroke-linecap="round"/>
+              <g class="art-blossom"><circle cx="219" cy="117" r="5"/><circle cx="227" cy="113" r="5"/><circle cx="233" cy="120" r="5"/><circle cx="228" cy="128" r="5"/><circle cx="219" cy="126" r="5"/></g>
+              <path class="art-stem" d="m225 123-7 39M221 144l17-13" stroke-linecap="round"/>
+              <rect class="art-stamp" x="46" y="100" width="39" height="48" rx="7" transform="rotate(-9 46 100)"/>
+              <text class="art-stamp-text" x="56" y="119" transform="rotate(-9 56 119)">大</text><text class="art-stamp-text" x="58" y="136" transform="rotate(-9 58 136)">阪</text>
+            </svg>
+            <div class="travel-ticket-date"><span><span class="travel-date-year">2026</span> 12.24 <span class="travel-date-separator">—</span> 12.27</span><span class="travel-badge" id="travel-trip-label"></span></div>
+          </section>
+          <section class="card travel-daily" aria-label="오늘의 여행 복습">
+            <div class="travel-goal-label"><span><span class="travel-live-dot" aria-hidden="true"></span>하루 10분, 여행 준비</span><strong id="travel-goal-time">0:00 / 10:00</strong></div>
+            <progress id="travel-daily-progress" max="600" value="0" aria-label="오늘 10분 복습 진행률"></progress>
+            <button id="travel-daily-start" class="btn btn-primary btn-block">오늘 10분 시작하기</button>
+            <div class="travel-metrics" aria-label="여행 학습 현황">
+              <div><strong id="travel-learned">0</strong><span>공부한 표현</span></div>
+              <div><strong id="travel-due">0</strong><span>오늘 복습</span></div>
+              <div><strong id="travel-stars">0</strong><span>즐겨찾기</span></div>
+            </div>
+          </section>
+        </div>
+        <details class="card travel-help travel-offline" id="travel-offline-help">
+          <summary><span class="travel-summary-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7 16H6a4 4 0 0 1-.5-8A6.5 6.5 0 0 1 18 6a5 5 0 0 1 0 10h-1M12 12v8m-3-3 3 3 3-3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>오프라인·소리 준비<span class="travel-summary-arrow" aria-hidden="true">⌄</span></summary>
+          <div class="travel-help-body">
+            <p id="travel-offline-status" role="status">오프라인 저장 상태를 확인해 주세요.</p>
+            <button id="travel-offline-prepare" class="btn btn-secondary">오프라인 준비·확인</button>
+            <p id="travel-voice-status" role="status"></p>
+            <button id="travel-voice-test" class="btn btn-secondary">일본어 소리 시험하기</button>
+            <p>문장·뜻·발음·퀴즈는 저장 후 인터넷 없이 사용할 수 있어요. 듣기는 기기의 일본어 음성을 사용해요. 출발 전에 일본어 음성을 설치하고 비행기 모드에서 재생해 보세요.</p>
+            <p>여행 회화에는 새 캐릭터 음성 녹음이 포함되어 있지 않아요. 음성이 없을 때도 뜻 퀴즈와 문장 학습은 계속할 수 있어요.</p>
+          </div>
+        </details>
+        <div class="travel-list-heading"><div><p class="eyebrow">PHRASE BOOK</p><h2 class="h2">여행의 순간마다, 한마디</h2></div><span class="travel-count" id="travel-list-count">100개</span></div>
+        <div id="travel-categories" class="travel-categories" role="group" aria-label="여행 상황 선택"></div>
+        <div class="travel-search-tools">
+          <div class="travel-search-field"><label class="travel-search-label" for="travel-search">일본어·한국어·발음으로 찾기</label><div class="travel-search-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5" stroke-linecap="round"/></svg><input id="travel-search" type="search" placeholder="어떤 말이 필요해요? 예: 난바" autocomplete="off" maxlength="100"></div></div>
+          <button id="travel-only-stars" class="travel-star-filter" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9Z" stroke-linejoin="round"/></svg>저장한 말</button>
+        </div>
+        <div class="card travel-quiz-bar">
+          <div class="travel-quiz-caption"><span class="travel-quiz-symbol" aria-hidden="true">あ</span><div><strong>기억에 남도록, 한 번 더</strong><span>지금 고른 문장으로 연습해요</span></div></div>
+          <div class="travel-quiz-controls"><label class="travel-visually-hidden" for="travel-quiz-mode">퀴즈 방식</label><select id="travel-quiz-mode"><option value="meaning">일본어 → 뜻</option><option value="reverse">뜻 → 일본어</option><option value="listen">듣기 → 뜻</option></select><button id="travel-quiz-start" class="btn btn-secondary">퀴즈 시작 </button></div>
+        </div>
+        <p class="travel-pronunciation-note">한글 발음은 읽기를 도와줘요. 반복되는 모음은 길게 읽어요.</p>
+        <div id="travel-list" role="list" aria-label="여행 회화 문장"></div>
+        <details class="card travel-help travel-backup">
+          <summary>여행 기록 파일로 보관하기<span class="travel-summary-arrow" aria-hidden="true">⌄</span></summary>
+          <div class="travel-help-body"><p>여행 진도·즐겨찾기·10분 복습 기록을 함께 보관해요. 기본 학습 기록과 테마는 기존 ‘기록’ 탭에서 따로 백업해 주세요.</p>
+          <div class="travel-actions"><button id="travel-export" class="btn btn-secondary">여행 기록 저장</button><button id="travel-import" class="btn btn-secondary">여행 기록 불러오기</button></div>
+          <input id="travel-import-file" type="file" accept="application/json,.json" hidden></div>
+        </details>
+      </div>
+      <section id="travel-session" aria-labelledby="travel-session-title" hidden>
+        <div class="travel-session-top"><span class="eyebrow" id="travel-session-count"></span><button id="travel-session-exit" class="btn btn-ghost">목록으로 </button></div>
+        <h2 id="travel-session-title" class="h2"></h2>
+        <div id="travel-timer-panel" class="card">
+          <div class="travel-timer-row"><div class="travel-timer-value"><span class="small muted">오늘 남은 시간</span><div id="travel-timer" role="timer" aria-live="off">10:00</div></div><button id="travel-pause" class="btn btn-secondary">잠깐 쉬기</button></div>
+          <progress id="travel-session-progress" max="600" value="0" aria-label="10분 복습 진행률"></progress>
+          <p id="travel-pause-message" class="muted small" role="status">화면을 떠나거나 1분 동안 조작이 없으면 쉬어 가요.</p>
+        </div>
+        <div id="travel-question-area" class="card travel-question">
+          <p class="eyebrow" id="travel-question-category"></p>
+          <h3 id="travel-question-text" tabindex="-1"></h3>
+          <p id="travel-question-reading" class="travel-reading" lang="ja"></p>
+          <div id="travel-question-audio" class="travel-question-listen"><button id="travel-listen" class="btn btn-secondary">문장 듣기</button><button id="travel-listen-slow" class="link-btn">천천히 듣기</button></div>
+          <p id="travel-listen-hint" class="muted small"></p>
+          <div id="travel-options" class="travel-options" role="group" aria-label="정답 선택"></div>
+          <div id="travel-feedback" role="status" hidden></div>
+          <button id="travel-next" class="btn btn-primary btn-block" hidden>다음 표현</button>
+        </div>
+        <div id="travel-result" class="card travel-result" hidden></div>
+      </section>
+      <dialog id="travel-full-dialog" class="travel-full-dialog" aria-labelledby="travel-full-jp">
+        <form method="dialog"><span class="eyebrow">이렇게 말해 볼까요?</span><button class="btn btn-ghost" value="close">닫기</button></form>
+        <div id="travel-full-content"></div>
+      </dialog>
+    </section>
+
   </main>
 
   <!-- =================== 아래 탭 메뉴 =================== -->
   <nav class="tabbar" aria-label="메뉴">
+    <div class="ui-nav-brand" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 14C8-1 1 10 8 16c-14 2-7 15 1 9 1 14 15 9 13 0 14 5 15-9 5-10C29 2 16 1 16 14Z" fill="currentColor"/><circle cx="16" cy="18" r="3" fill="var(--surface-solid)"/></svg><span>하루가나</span></div>
     <button data-go="home">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1v-9.5Z"/></svg>
       <span>홈</span>
@@ -772,6 +934,9 @@
     <button data-go="stats">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>
       <span>기록</span>
+    </button>
+    <button class="ui-nav-travel" data-go="travel" aria-label="여행 회화">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 3-6 18-4-8-8-4 18-6ZM11 13l5-5"/></svg><span>여행</span>
     </button>
   </nav>
 
@@ -802,6 +967,9 @@
   <script src="videos-data.js"></script>
   <script src="lessons-data.js"></script>
   <script src="audio/index.js"></script>
+  <script src="travel-core.js"></script>
   <script src="app.js"></script>
+  <script src="ui-enhancements.js"></script>
+  <script src="recordings.js"></script>
 </body>
 </html>

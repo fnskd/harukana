@@ -1,0 +1,65 @@
+{
+  "generated_at_utc": "2026-12-02T05:14:17.940611+00:00",
+  "preview_file": "harukana-ui-preview.html",
+  "preview_bytes": 3093634,
+  "preview_sha256": "4d2c0c4d89affa7bfd0b7c3f9247ca45954ce13a19ba8479febb00807edb0c65",
+  "audio_count": 547,
+  "personal_recordings_embedded": false,
+  "audio_bytes": 1911399,
+  "inline_styles": [
+    "style.css",
+    "ui.css",
+    "travel.css",
+    "recordings.css"
+  ],
+  "script_order": [
+    "kana-data.js",
+    "vocab-data.js",
+    "videos-data.js",
+    "lessons-data.js",
+    "audio/index.js",
+    "travel-core.js",
+    "app.js",
+    "ui-enhancements.js",
+    "recordings.js"
+  ],
+  "inline_script_count": 10,
+  "storage_keys": [
+    "harukana:preview:v1",
+    "harukana:preview:travel:v1"
+  ],
+  "seeded_records": false,
+  "service_worker_registered": false,
+  "cache_storage_access": false,
+  "external_automatic_resources": 0,
+  "youtube_links_preserved": true,
+  "native_bridge_spoofed": false,
+  "javascript_syntax_checks": 10,
+  "atomic_import_validation": {
+    "cases": [
+      {
+        "name": "persistent import commits before reload",
+        "passed": true,
+        "reloads": 1
+      },
+      {
+        "name": "blocked storage preserves temporary study and prevents reload",
+        "passed": true,
+        "reloads": 0
+      },
+      {
+        "name": "quota failure preserves state, memory and stored bytes",
+        "passed": true,
+        "reloads": 0
+      },
+      {
+        "name": "previous temporary study survives rejected import",
+        "passed": true,
+        "reloads": 0
+      }
+    ],
+    "passed": 4,
+    "failed": 0
+  },
+  "duplicate_dom_ids": 0
+}

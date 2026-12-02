@@ -1,0 +1,15 @@
+# Generated previews and personal audio stay local.
+/build/
+/dist/
+/deliverables/
+/recordings/
+/upload/
+/.openai/
+*.zip
+*.apk
+*.aab
+*.jks
+*.keystore
+.env
+.env.*
+__pycache__/
