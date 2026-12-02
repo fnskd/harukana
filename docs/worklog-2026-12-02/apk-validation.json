@@ -1,0 +1,30 @@
+{
+  "artifact": "harukana-v8-unsigned.apk",
+  "bytes": 4091023,
+  "sha256": "e05949d7950c24aec279b3c2c44d6fdd9ba86b62eda044a68563203bb40a973f",
+  "package": "io.github.fnskd.harukana",
+  "version_code": 8,
+  "version_name": "1.8",
+  "min_sdk": 26,
+  "target_sdk": 34,
+  "signature_status": "unsigned",
+  "installable": false,
+  "expected_signer_certificate_sha256": "5e2088195b56ad28c9894118d80230068231a64852d201ff4e536eb4430168f7",
+  "actual_signer_certificates_sha256": [],
+  "web_assets_verified": 567,
+  "original_mp3_files": 547,
+  "private_recordings_embedded": false,
+  "alignment_verified": true,
+  "zip_integrity_verified": true,
+  "device_installation_tested": false,
+  "source_commit": "2bc14a14f3c56b0b1436c7c8266042abd79eda74",
+  "build_environment": "GitHub Actions ubuntu-24.04",
+  "workflow_run_url": "https://github.com/fnskd/harukana/actions/runs/46876002631",
+  "automated_tests": {
+    "tests": 69,
+    "pass": 69,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  }
+}

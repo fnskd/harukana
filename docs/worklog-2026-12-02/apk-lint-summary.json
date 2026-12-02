@@ -1,0 +1,61 @@
+{
+  "errors": 0,
+  "warnings": 5,
+  "issues": [
+    {
+      "id": "OldTargetApi",
+      "severity": "Warning",
+      "message": "Not targeting the latest versions of Android; compatibility modes apply. Consider testing and updating this version. Consult the `android.os.Build.VERSION_CODES` javadoc for details.",
+      "locations": [
+        {
+          "file": "android/app/build.gradle",
+          "line": "19"
+        }
+      ]
+    },
+    {
+      "id": "GradleDependency",
+      "severity": "Warning",
+      "message": "A newer version of `compileSdkVersion` than 35 is available: 36",
+      "locations": [
+        {
+          "file": "android/app/build.gradle",
+          "line": "14"
+        }
+      ]
+    },
+    {
+      "id": "SetJavaScriptEnabled",
+      "severity": "Warning",
+      "message": "Using `setJavaScriptEnabled` can introduce XSS vulnerabilities into your application, review carefully",
+      "locations": [
+        {
+          "file": "android/app/src/main/java/io/github/fnskd/harukana/MainActivity.java",
+          "line": "65"
+        }
+      ]
+    },
+    {
+      "id": "ObsoleteSdkInt",
+      "severity": "Warning",
+      "message": "This folder configuration (`v26`) is unnecessary; `minSdkVersion` is 26. Merge all the resources in this folder into `mipmap-anydpi`.",
+      "locations": [
+        {
+          "file": "android/app/src/main/res/mipmap-anydpi-v26",
+          "line": null
+        }
+      ]
+    },
+    {
+      "id": "MonochromeLauncherIcon",
+      "severity": "Warning",
+      "message": "The application adaptive icon is missing a monochrome tag",
+      "locations": [
+        {
+          "file": "android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml",
+          "line": "3"
+        }
+      ]
+    }
+  ]
+}

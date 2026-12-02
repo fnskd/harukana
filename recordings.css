@@ -1,0 +1,36 @@
+/* User-supplied recording playback. Reuse the existing Sakura / Night tokens. */
+#view-home > .recording-card {
+  grid-column: 1 / -1;
+  min-width: 0;
+  padding: 22px;
+  background: var(--ui-card-tint);
+}
+.recording-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.recording-heading > div { min-width: 0; }
+.recording-heading .eyebrow { margin-bottom: 6px; font-size: 12px; }
+.recording-heading .h2 { margin: 0; font-size: 21px; line-height: 1.5; overflow-wrap: anywhere; }
+.recording-tag { flex: 0 0 auto; padding: 5px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-solid); color: var(--shu); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.recording-track { display: flex; align-items: center; gap: 12px; margin: 18px 0 14px; }
+.recording-icon { display: grid; place-items: center; flex: 0 0 46px; width: 46px; height: 46px; border-radius: 15px; background: var(--shu-soft); color: var(--shu); }
+.recording-track-text { min-width: 0; }
+.recording-track-text strong { display: block; overflow-wrap: anywhere; font-size: 14px; font-weight: 600; line-height: 1.6; }
+.recording-track-text p { margin: 2px 0 0; font-size: 12px; }
+.recording-actions { margin: 0 0 14px; }
+#recording-choose { max-width: 100%; white-space: normal; }
+#recording-audio { display: block; width: 100%; min-width: 0; max-width: 100%; height: 54px; border-radius: 14px; }
+.recording-status { margin: 9px 0 0; min-height: 21px; color: var(--shu); font-size: 12px; line-height: 1.7; }
+.recording-note { margin: 6px 0 0; color: var(--ink-2); font-size: 13px; line-height: 1.75; }
+@media (min-width: 840px) and (min-height: 600px) {
+  #view-home > .recording-card { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); column-gap: 26px; padding: 24px 28px; }
+  .recording-heading { grid-column: 1; grid-row: 1; }
+  .recording-track { grid-column: 1; grid-row: 2; margin: 14px 0 0; }
+  .recording-actions { grid-column: 1; grid-row: 3; margin: 14px 0 0; }
+  #recording-audio { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+  .recording-status { grid-column: 2; grid-row: 3; margin-top: 4px; }
+  .recording-note { grid-column: 1 / -1; margin-top: 13px; }
+}
+@media (max-width: 360px) {
+  #view-home > .recording-card { padding: 17px; }
+  .recording-heading { flex-wrap: wrap; gap: 8px; }
+  .recording-heading .h2 { font-size: 20px; }
+}

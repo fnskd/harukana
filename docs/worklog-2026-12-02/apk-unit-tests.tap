@@ -1,0 +1,424 @@
+TAP version 13
+# Subtest: intentional stop of an unresolved old MP3 never speaks old fallback after the new travel phrase
+ok 1 - intentional stop of an unresolved old MP3 never speaks old fallback after the new travel phrase
+  ---
+  duration_ms: 7.701967
+  type: 'test'
+  ...
+# Subtest: a late non-abort failure from a stopped generation cannot replace the current speech
+ok 2 - a late non-abort failure from a stopped generation cannot replace the current speech
+  ---
+  duration_ms: 3.471419
+  type: 'test'
+  ...
+# Subtest: travel stop cancels both queued player and TTS delays, including an already dequeued stale callback
+ok 3 - travel stop cancels both queued player and TTS delays, including an already dequeued stale callback
+  ---
+  duration_ms: 1.902503
+  type: 'test'
+  ...
+# Subtest: a newer player request supersedes the previous delay and only plays the latest file
+ok 4 - a newer player request supersedes the previous delay and only plays the latest file
+  ---
+  duration_ms: 1.74573
+  type: 'test'
+  ...
+# Subtest: a genuine current playback failure still falls back to TTS while an AbortError does not
+ok 5 - a genuine current playback failure still falls back to TTS while an AbortError does not
+  ---
+  duration_ms: 3.326032
+  type: 'test'
+  ...
+# Subtest: starting bundled audio and stopping travel speech also stop native Android TTS
+ok 6 - starting bundled audio and stopping travel speech also stop native Android TTS
+  ---
+  duration_ms: 1.597468
+  type: 'test'
+  ...
+# Subtest: old Android bridges and a shutting-down native engine cannot break audio cleanup
+ok 7 - old Android bridges and a shutting-down native engine cannot break audio cleanup
+  ---
+  duration_ms: 2.904845
+  type: 'test'
+  ...
+# Subtest: travel corpus has 100 complete unique entries, exactly 20 per category
+ok 8 - travel corpus has 100 complete unique entries, exactly 20 per category
+  ---
+  duration_ms: 2.773139
+  type: 'test'
+  ...
+# Subtest: JST day changes exactly at 15:00 UTC, independent of host timezone
+ok 9 - JST day changes exactly at 15:00 UTC, independent of host timezone
+  ---
+  duration_ms: 0.574245
+  type: 'test'
+  ...
+# Subtest: calendar validation and day arithmetic handle leap years and month boundaries
+ok 10 - calendar validation and day arithmetic handle leap years and month boundaries
+  ---
+  duration_ms: 0.440586
+  type: 'test'
+  ...
+# Subtest: trip countdown and travel window match December 24 to 27 inclusive
+ok 11 - trip countdown and travel window match December 24 to 27 inclusive
+  ---
+  duration_ms: 0.187298
+  type: 'test'
+  ...
+# Subtest: new travel storage never reads or writes the original harukana:v1 key
+ok 12 - new travel storage never reads or writes the original harukana:v1 key
+  ---
+  duration_ms: 0.884216
+  type: 'test'
+  ...
+# Subtest: valid travel state preserves settings, stars, records, and day progress across reload
+ok 13 - valid travel state preserves settings, stars, records, and day progress across reload
+  ---
+  duration_ms: 0.394898
+  type: 'test'
+  ...
+# Subtest: normalization bounds malformed numeric values and excludes unknown IDs and invalid dates
+ok 14 - normalization bounds malformed numeric values and excludes unknown IDs and invalid dates
+  ---
+  duration_ms: 0.346877
+  type: 'test'
+  ...
+# Subtest: malformed JSON, future schema, and non-object stored data are protected from overwrite
+ok 15 - malformed JSON, future schema, and non-object stored data are protected from overwrite
+  ---
+  duration_ms: 0.415148
+  type: 'test'
+  ...
+# Subtest: structurally corrupt same-version state is protected rather than normalized over the raw record
+ok 16 - structurally corrupt same-version state is protected rather than normalized over the raw record
+  ---
+  duration_ms: 0.455738
+  type: 'test'
+  ...
+# Subtest: blocked localStorage still allows memory-only study with an explicit warning
+ok 17 - blocked localStorage still allows memory-only study with an explicit warning
+  ---
+  duration_ms: 0.272165
+  type: 'test'
+  ...
+# Subtest: quota failure preserves existing bytes and current in-memory answers
+ok 18 - quota failure preserves existing bytes and current in-memory answers
+  ---
+  duration_ms: 0.265775
+  type: 'test'
+  ...
+# Subtest: grading records correct/wrong totals and promotes at most once per JST day
+ok 19 - grading records correct/wrong totals and promotes at most once per JST day
+  ---
+  duration_ms: 0.230524
+  type: 'test'
+  ...
+# Subtest: an incorrect answer resets the interval and remains due today; relearning does not skip stages
+ok 20 - an incorrect answer resets the interval and remains due today; relearning does not skip stages
+  ---
+  duration_ms: 0.18125
+  type: 'test'
+  ...
+# Subtest: grading rejects legacy IDs without touching existing state
+ok 21 - grading rejects legacy IDs without touching existing state
+  ---
+  duration_ms: 0.16822
+  type: 'test'
+  ...
+# Subtest: review queue prioritizes due and incorrect cards ahead of new or future-due cards
+ok 22 - review queue prioritizes due and incorrect cards ahead of new or future-due cards
+  ---
+  duration_ms: 9.681274
+  type: 'test'
+  ...
+# Subtest: new daily review balances all five categories and is deterministic for the same day
+ok 23 - new daily review balances all five categories and is deterministic for the same day
+  ---
+  duration_ms: 1.1216
+  type: 'test'
+  ...
+# Subtest: all 100 phrases produce unambiguous four-option questions in each of three modes
+ok 24 - all 100 phrases produce unambiguous four-option questions in each of three modes
+  ---
+  duration_ms: 17.3778
+  type: 'test'
+  ...
+# Subtest: question generation filters duplicate labels and fails clearly when four choices are impossible
+ok 25 - question generation filters duplicate labels and fails clearly when four choices are impossible
+  ---
+  duration_ms: 0.265245
+  type: 'test'
+  ...
+# Subtest: active time credits short elapsed intervals but skips long suspension gaps and backward clocks
+ok 26 - active time credits short elapsed intervals but skips long suspension gaps and backward clocks
+  ---
+  duration_ms: 0.142813
+  type: 'test'
+  ...
+# Subtest: study intervals crossing JST midnight split between the two actual dates
+ok 27 - study intervals crossing JST midnight split between the two actual dates
+  ---
+  duration_ms: 0.093128
+  type: 'test'
+  ...
+# Subtest: daily study goal caps at 600 seconds and does not consume the following day allowance
+ok 28 - daily study goal caps at 600 seconds and does not consume the following day allowance
+  ---
+  duration_ms: 0.141871
+  type: 'test'
+  ...
+# Subtest: summary separates studied, due, stars, answer accuracy, and active seconds
+ok 29 - summary separates studied, due, stars, answer accuracy, and active seconds
+  ---
+  duration_ms: 0.197735
+  type: 'test'
+  ...
+# Subtest: travel backup export/import round-trip preserves progress without touching the original app
+ok 30 - travel backup export/import round-trip preserves progress without touching the original app
+  ---
+  duration_ms: 0.414027
+  type: 'test'
+  ...
+# Subtest: invalid or future backup does not alter in-memory state or persisted data
+ok 31 - invalid or future backup does not alter in-memory state or persisted data
+  ---
+  duration_ms: 0.188531
+  type: 'test'
+  ...
+# Subtest: structurally corrupt same-version backup is rejected atomically
+ok 32 - structurally corrupt same-version backup is rejected atomically
+  ---
+  duration_ms: 0.160539
+  type: 'test'
+  ...
+# Subtest: import quota error keeps both previous live state and stored bytes intact
+ok 33 - import quota error keeps both previous live state and stored bytes intact
+  ---
+  duration_ms: 0.173608
+  type: 'test'
+  ...
+# Subtest: protected damaged storage cannot be bypassed by importing a valid backup
+ok 34 - protected damaged storage cannot be bypassed by importing a valid backup
+  ---
+  duration_ms: 0.137695
+  type: 'test'
+  ...
+# Subtest: initialization has no media source, autoplay, file storage or network use
+ok 35 - initialization has no media source, autoplay, file storage or network use
+  ---
+  duration_ms: 3.928729
+  type: 'test'
+  ...
+# Subtest: the picker creates a local URL, renders the filename as text and never autoplays
+ok 36 - the picker creates a local URL, renders the filename as text and never autoplays
+  ---
+  duration_ms: 1.512943
+  type: 'test'
+  ...
+# Subtest: replacing a file pauses playback, detaches the old source and revokes its URL
+ok 37 - replacing a file pauses playback, detaches the old source and revokes its URL
+  ---
+  duration_ms: 1.172746
+  type: 'test'
+  ...
+# Subtest: cancellation, invalid files and local URL failures preserve the previous selection
+ok 38 - cancellation, invalid files and local URL failures preserve the previous selection
+  ---
+  duration_ms: 1.132316
+  type: 'test'
+  ...
+# Subtest: native decode errors clear and revoke an unusable file and remain visible after pause
+ok 39 - native decode errors clear and revoke an unusable file and remain visible after pause
+  ---
+  duration_ms: 1.106487
+  type: 'test'
+  ...
+# Subtest: all adapted learning entry points pause the recording and preserve receiver, arguments, returns and errors
+ok 40 - all adapted learning entry points pause the recording and preserve receiver, arguments, returns and errors
+  ---
+  duration_ms: 1.59826
+  type: 'test'
+  ...
+# Subtest: recording play clears queued lesson audio and invalidates stale MP3 callbacks before pausing
+ok 41 - recording play clears queued lesson audio and invalidates stale MP3 callbacks before pausing
+  ---
+  duration_ms: 1.058316
+  type: 'test'
+  ...
+# Subtest: playing a selected recording stops the new APK native voice without calling it on file selection
+ok 42 - playing a selected recording stops the new APK native voice without calling it on file selection
+  ---
+  duration_ms: 1.768414
+  type: 'test'
+  ...
+# Subtest: local recording playback stays compatible with old and unavailable Android stop bridges
+ok 43 - local recording playback stays compatible with old and unavailable Android stop bridges
+  ---
+  duration_ms: 1.992316
+  type: 'test'
+  ...
+# Subtest: route, hidden page and cached pagehide pause playback without erasing position or resuming it
+ok 44 - route, hidden page and cached pagehide pause playback without erasing position or resuming it
+  ---
+  duration_ms: 1.633802
+  type: 'test'
+  ...
+# Subtest: leaving the page releases the selected local file
+ok 45 - leaving the page releases the selected local file
+  ---
+  duration_ms: 1.082581
+  type: 'test'
+  ...
+# Subtest: unsourced and hidden playback attempts stop, and duplicate scripts do not duplicate adapters
+ok 46 - unsourced and hidden playback attempts stop, and duplicate scripts do not duplicate adapters
+  ---
+  duration_ms: 1.097985
+  type: 'test'
+  ...
+# Subtest: install atomically caches the complete travel app and reports readiness
+ok 47 - install atomically caches the complete travel app and reports readiness
+  ---
+  duration_ms: 15.826704
+  type: 'test'
+  ...
+# Subtest: public shell installs from real repository files without a private recording
+ok 48 - public shell installs from real repository files without a private recording
+  ---
+  duration_ms: 15.201404
+  type: 'test'
+  ...
+# Subtest: HTTP error during install preserves old app and rejects new installation
+ok 49 - HTTP error during install preserves old app and rejects new installation
+  ---
+  duration_ms: 3.810253
+  type: 'test'
+  ...
+# Subtest: connection loss during install cannot leave an apparently ready partial shell
+ok 50 - connection loss during install cannot leave an apparently ready partial shell
+  ---
+  duration_ms: 4.666538
+  type: 'test'
+  ...
+# Subtest: activation removes only older caches owned by the exact current scope
+ok 51 - activation removes only older caches owned by the exact current scope
+  ---
+  duration_ms: 2.9689
+  type: 'test'
+  ...
+# Subtest: offline scope root and query-bearing shell assets use the same immutable version
+ok 52 - offline scope root and query-bearing shell assets use the same immutable version
+  ---
+  duration_ms: 5.729962
+  type: 'test'
+  ...
+# Subtest: root-scope deployment also caches and serves relative shell assets
+ok 53 - root-scope deployment also caches and serves relative shell assets
+  ---
+  duration_ms: 3.827038
+  type: 'test'
+  ...
+# Subtest: POST, other origins/scopes, and unlisted data endpoints are never cached
+ok 54 - POST, other origins/scopes, and unlisted data endpoints are never cached
+  ---
+  duration_ms: 3.531101
+  type: 'test'
+  ...
+# Subtest: unknown offline navigation returns to the scope index without broken relative paths
+ok 55 - unknown offline navigation returns to the scope index without broken relative paths
+  ---
+  duration_ms: 6.134183
+  type: 'test'
+  ...
+# Subtest: uncached offline responses are real Responses, including audio and navigation
+ok 56 - uncached offline responses are real Responses, including audio and navigation
+  ---
+  duration_ms: 2.649755
+  type: 'test'
+  ...
+# Subtest: downloaded original audio survives activation and plays from cache offline
+ok 57 - downloaded original audio survives activation and plays from cache offline
+  ---
+  duration_ms: 5.636482
+  type: 'test'
+  ...
+# Subtest: runtime audio caches successful full responses and never stores HTTP failures
+ok 58 - runtime audio caches successful full responses and never stores HTTP failures
+  ---
+  duration_ms: 0.951457
+  type: 'test'
+  ...
+# Subtest: evicted shell file is reported missing and is not silently patched with another build
+ok 59 - evicted shell file is reported missing and is not silently patched with another build
+  ---
+  duration_ms: 3.541283
+  type: 'test'
+  ...
+# Subtest: re-installing an already complete version does not replace individual files
+ok 60 - re-installing an already complete version does not replace individual files
+  ---
+  duration_ms: 4.044872
+  type: 'test'
+  ...
+# Subtest: status messages without a port and unrelated messages do nothing
+ok 61 - status messages without a port and unrelated messages do nothing
+  ---
+  duration_ms: 0.877105
+  type: 'test'
+  ...
+# Subtest: explicit preparation is a no-op when the current version is already complete
+ok 62 - explicit preparation is a no-op when the current version is already complete
+  ---
+  duration_ms: 3.14322
+  type: 'test'
+  ...
+# Subtest: explicit preparation repairs an evicted file by atomically reloading the whole shell
+ok 63 - explicit preparation repairs an evicted file by atomically reloading the whole shell
+  ---
+  duration_ms: 1.991224
+  type: 'test'
+  ...
+# Subtest: failed preparation preserves every remaining old shell response and reports the real missing file
+ok 64 - failed preparation preserves every remaining old shell response and reports the real missing file
+  ---
+  duration_ms: 6.760946
+  type: 'test'
+  ...
+# Subtest: preparation after complete eviction restores the app and preserves original audio and unrelated caches
+ok 65 - preparation after complete eviction restores the app and preserves original audio and unrelated caches
+  ---
+  duration_ms: 2.308758
+  type: 'test'
+  ...
+# Subtest: simultaneous preparation requests share one atomic download batch
+ok 66 - simultaneous preparation requests share one atomic download batch
+  ---
+  duration_ms: 1.345944
+  type: 'test'
+  ...
+# Subtest: rotation and split view preserve normalized finger/pen positions and pressure
+ok 67 - rotation and split view preserve normalized finger/pen positions and pressure
+  ---
+  duration_ms: 2.738667
+  type: 'test'
+  ...
+# Subtest: hidden pad does not collapse existing ink or recreate its bitmap
+ok 68 - hidden pad does not collapse existing ink or recreate its bitmap
+  ---
+  duration_ms: 2.052325
+  type: 'test'
+  ...
+# Subtest: DPR-only change updates sharpness without moving the ink
+ok 69 - DPR-only change updates sharpness without moving the ink
+  ---
+  duration_ms: 1.174259
+  type: 'test'
+  ...
+1..69
+# tests 69
+# suites 0
+# pass 69
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 203.737176
