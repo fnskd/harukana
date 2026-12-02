@@ -17,7 +17,7 @@ function target() {
     fire(type, event = {}) { for (const callback of handlers.get(type) || []) callback(event); },
   };
 }
-function fixture() {
+function fixture({ nativeBridge } = {}) {
   const events = [];
   const audio = Object.assign(target(), {
     dataset: {}, paused: true, ended: false, error: null, currentTime: 0, readyState: 0,
@@ -73,6 +73,7 @@ function fixture() {
     revokeObjectURL(url) { revoked.push(url); events.push('revoke:' + url); },
   };
   const context = vm.createContext({ audio, home, status, document, window, Speech, Player, MutationObserver, URL,
+    ANDROID: nativeBridge,
     clearTimeout(id) { cleared.push(id); },
     speechSynthesis: { cancel() { events.push('speech:cancel'); } },
     localStorage: new Proxy({}, { get() { throw new Error('Must not access learning storage'); } }),
@@ -201,6 +202,33 @@ test('recording play clears queued lesson audio and invalidates stale MP3 callba
   assert.match(h.status.textContent, /불러오는 중/);
   h.audio.fire('playing');
   assert.match(h.status.textContent, /듣고 있어요/);
+});
+
+test('playing a selected recording stops the new APK native voice without calling it on file selection', () => {
+  const calls = [];
+  const nativeBridge = { stopSpeech() { calls.push(this); } };
+  const h = fixture({ nativeBridge });
+  h.select();
+  assert.equal(calls.length, 0);
+  h.audio.paused = false;
+  h.audio.fire('play');
+  assert.deepEqual(calls, [nativeBridge]);
+  assert.equal(h.audio.paused, false);
+  assert.equal(h.Player.pendingTimer, null);
+  assert.equal(h.Speech.pendingTimer, null);
+});
+
+test('local recording playback stays compatible with old and unavailable Android stop bridges', () => {
+  for (const nativeBridge of [{ speak() {} }, { stopSpeech() { throw new Error('engine gone'); } }]) {
+    const h = fixture({ nativeBridge });
+    h.select();
+    h.audio.paused = false;
+    assert.doesNotThrow(() => h.audio.fire('play'));
+    assert.equal(h.audio.paused, false);
+    assert.equal(h.Player.pendingTimer, null);
+    assert.equal(h.Speech.pendingTimer, null);
+    assert.match(h.status.textContent, /불러오는 중/);
+  }
 });
 
 test('route, hidden page and cached pagehide pause playback without erasing position or resuming it', () => {

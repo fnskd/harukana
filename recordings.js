@@ -69,7 +69,10 @@
       Player.generation = (Player.generation || 0) + 1;
       if (Player.el) Player.el.pause();
     }
-    // The original v7 Android bridge has no stop method. Do not invent one.
+    // New APKs can also stop native TTS; older v7 bridges remain compatible.
+    try {
+      if (typeof ANDROID !== 'undefined' && ANDROID && typeof ANDROID.stopSpeech === 'function') ANDROID.stopSpeech();
+    } catch (_) { /* A native engine shutting down must not break local playback. */ }
   }
   function pauseBefore(owner, name) {
     if (!owner || typeof owner[name] !== 'function') return;

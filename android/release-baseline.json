@@ -1,0 +1,12 @@
+{
+  "repository": "fnskd/harukana",
+  "source_commit": "d01624bb01c51b932e10bdb5d9deb87f7d27dd33",
+  "path": "apk/harukana.apk",
+  "application_id": "io.github.fnskd.harukana",
+  "version_code": 7,
+  "version_name": "1.7",
+  "apk_sha256": "4ab17150850421c64f0d78d59aeabaf3d7163990b9ac5f9c2101d969345f0a7b",
+  "apk_git_blob_sha": "e024b2d1a9923bd05110adee3fa48f111984882e",
+  "signer_certificate_sha256": "5e2088195b56ad28c9894118d80230068231a64852d201ff4e536eb4430168f7",
+  "note": "공개된 기존 APK에서 확인한 인증서 지문입니다. 개인 키나 비밀번호가 아닙니다."
+}

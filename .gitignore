@@ -8,6 +8,8 @@
 *.zip
 *.apk
 *.aab
+/apk/*.tmp
+/apk/*.validation.json
 *.jks
 *.keystore
 .env

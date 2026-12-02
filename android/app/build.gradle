@@ -3,8 +3,11 @@ plugins {
 }
 
 // 앱 버전: 웹앱을 고칠 때마다 숫자를 올려 주세요 (versionCode 는 반드시 이전보다 커야 업데이트가 돼요)
-def appVersionCode = 7
-def appVersionName = '1.7'
+def appVersionCode = 8
+def appVersionName = '1.8'
+// 키가 없는 환경에서도 컴파일 검증은 가능하게 하되, 설치용 APK로 오인하지 않도록 명시적으로만 허용해요.
+def unsignedBuild = providers.gradleProperty('harukanaUnsigned').orNull == 'true'
+def signingStorePath = System.getenv('HARUKANA_KEYSTORE_PATH') ?: '../harukana-release.jks'
 
 android {
     namespace 'io.github.fnskd.harukana'
@@ -22,17 +25,17 @@ android {
     // 비밀번호는 저장소에 넣지 않고, 빌드할 때 HARUKANA_KEYSTORE_PASSWORD 로 넘겨요.
     signingConfigs {
         release {
-            storeFile file('../harukana-release.jks')
+            storeFile file(signingStorePath)
             storePassword System.getenv('HARUKANA_KEYSTORE_PASSWORD') ?: ''
-            keyAlias 'harukana'
-            keyPassword System.getenv('HARUKANA_KEYSTORE_PASSWORD') ?: ''
+            keyAlias System.getenv('HARUKANA_KEY_ALIAS') ?: 'harukana'
+            keyPassword System.getenv('HARUKANA_KEY_PASSWORD') ?: System.getenv('HARUKANA_KEYSTORE_PASSWORD') ?: ''
         }
     }
 
     buildTypes {
         release {
             minifyEnabled false
-            signingConfig signingConfigs.release
+            if (!unsignedBuild) signingConfig signingConfigs.release
         }
     }
 

@@ -1,0 +1,154 @@
+name: Build verified unsigned APK
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+
+# Only the guarded job can write its two verified artifacts to this PR branch.
+permissions: {}
+
+concurrency:
+  group: harukana-unsigned-apk-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  build-unsigned-apk:
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.head.ref == 'codex/harukana-osaka-ui-20261202' &&
+      github.event.pull_request.base.ref == 'main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    env:
+      SOURCE_SHA: ${{ github.event.pull_request.head.sha }}
+      TARGET_BRANCH: codex/harukana-osaka-ui-20261202
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Check out the exact trusted PR commit
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4, verified 2026-12-02
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 1
+          # The standard GITHUB_TOKEN is retained for the final non-force push.
+          persist-credentials: true
+
+      - name: Set up the same Temurin JDK used for local validation
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4, verified 2026-12-02
+        with:
+          distribution: temurin
+          # Adoptium's exact SemVer for OpenJDK 21.0.13.1+2-LTS.
+          java-version: '21.0.13+100000002.0.LTS'
+          architecture: x64
+          check-latest: false
+          overwrite-settings: false
+
+      - name: Set up Gradle 8.13
+        uses: gradle/actions/setup-gradle@017a9effdb900e5b5b2fddfb590a105619dca3c3 # v4.4.2
+        with:
+          gradle-version: '8.13'
+          cache-disabled: true
+
+      - name: Verify JDK and install the required Android SDK packages
+        run: |
+          set -euo pipefail
+          java -XshowSettings:properties -version 2>&1 | tee "$RUNNER_TEMP/harukana-java.txt"
+          rg -q 'java.runtime.version = 21\.0\.13\.1\+2-LTS' "$RUNNER_TEMP/harukana-java.txt"
+          python3 - <<'PYTHON'
+          import os
+          from pathlib import Path
+          import subprocess
+          sdk = Path(os.environ["ANDROID_HOME"])
+          manager = sdk / "cmdline-tools/latest/bin/sdkmanager"
+          subprocess.run(
+              [str(manager), "--sdk_root=" + str(sdk),
+               "platforms;android-35", "build-tools;35.0.0"],
+              input="y\n" * 100, text=True, check=True,
+          )
+          PYTHON
+
+      - name: Run the application tests
+        run: |
+          set -euo pipefail
+          node --test --test-reporter=tap tests/*.test.cjs | tee "$RUNNER_TEMP/harukana-tests.tap"
+
+      - name: Build and verify the explicitly unsigned APK
+        run: |
+          set -euo pipefail
+          bash android/build-apk.sh --unsigned
+          test -f apk/harukana-v8-unsigned.apk
+
+      - name: Record artifact provenance and test results
+        run: |
+          set -euo pipefail
+          python3 - <<'PYTHON'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import re
+          artifact = Path("apk/harukana-v8-unsigned.apk")
+          report = json.loads(Path("apk/harukana-v8-unsigned.validation.json").read_text())
+          assert report["signature_status"] == "unsigned"
+          assert report["installable"] is False
+          assert report["private_recordings_embedded"] is False
+          assert hashlib.sha256(artifact.read_bytes()).hexdigest() == report["sha256"]
+          tap = (Path(os.environ["RUNNER_TEMP"]) / "harukana-tests.tap").read_text()
+          counts = {}
+          for name in ("tests", "pass", "fail", "cancelled", "skipped"):
+              match = re.search(r"^# " + name + r" (\d+)$", tap, re.M)
+              assert match, "Missing TAP summary: " + name
+              counts[name] = int(match[1])
+          assert counts["tests"] >= 69 and counts["pass"] == counts["tests"]
+          assert counts["fail"] == counts["cancelled"] == counts["skipped"] == 0
+          report.update({
+              "artifact": artifact.name,
+              "source_commit": os.environ["SOURCE_SHA"],
+              "build_environment": "GitHub Actions ubuntu-24.04",
+              "workflow_run_url": (
+                  os.environ["GITHUB_SERVER_URL"] + "/" + os.environ["GITHUB_REPOSITORY"]
+                  + "/actions/runs/" + os.environ["GITHUB_RUN_ID"]
+              ),
+              "automated_tests": counts,
+          })
+          target = Path("docs/worklog-2026-12-02/apk-validation.json")
+          target.parent.mkdir(parents=True, exist_ok=True)
+          target.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+          PYTHON
+
+      - name: Commit only the unsigned APK and its verification report
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          remote_head="$(git ls-remote --heads origin "refs/heads/$TARGET_BRANCH" | cut -f1)"
+          if [ "$remote_head" != "$SOURCE_SHA" ]; then
+            echo "The PR branch moved during the build; refusing to publish an older artifact." >&2
+            exit 1
+          fi
+          # Never replace apk/harukana.apk and never generate or import signing keys.
+          git add -f -- apk/harukana-v8-unsigned.apk
+          git add -- docs/worklog-2026-12-02/apk-validation.json
+          if git diff --cached --quiet; then
+            echo "The verified artifact is already recorded."
+            exit 0
+          fi
+          python3 - <<'PYTHON'
+          import subprocess
+          actual = set(subprocess.check_output(
+              ["git", "diff", "--cached", "--name-only"], text=True
+          ).splitlines())
+          allowed = {"apk/harukana-v8-unsigned.apk",
+                     "docs/worklog-2026-12-02/apk-validation.json"}
+          assert actual and actual <= allowed, "Unexpected staged changes"
+          PYTHON
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m 'build: record verified unsigned v8 APK [skip ci]'
+          # A normal push also rejects a race after the remote-head check above.
+          # GITHUB_TOKEN pushes do not start another workflow; [skip ci] is explicit too.
+          git push origin "HEAD:refs/heads/$TARGET_BRANCH"

@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const source = fs.readFileSync(path.resolve(__dirname, '../sw.js'), 'utf8');
-const VERSION = 'harukana-v7-travel-20261202-5';
+const VERSION = 'harukana-v8-travel-20261202-6';
 
 function worker(scope = 'https://example.test/harukana/') {
   const handlers = {};

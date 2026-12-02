@@ -16,7 +16,7 @@ assert.ok(playerStart >= 0 && playerEnd > playerStart && stopStart >= 0 && stopE
 const playerSource = app.slice(playerStart, playerEnd);
 const stopSource = app.slice(stopStart, stopEnd);
 
-function harness({ rejectOnPause = true } = {}) {
+function harness({ rejectOnPause = true, nativeBridge } = {}) {
   const timers = new Map(), voices = [], plays = [], media = [];
   let serial = 0;
   function namedError(name) { const error = new Error(name); error.name = name; return error; }
@@ -34,6 +34,7 @@ function harness({ rejectOnPause = true } = {}) {
     fail(name) { const pending = this.pending; this.pending = null; pending.reject(namedError(name)); }
   }
   const context = vm.createContext({
+    ANDROID: nativeBridge,
     state: { settings: { rate: 0.85 } }, Audio: FakeAudio,
     Speech: { supported: true, pendingTimer: null, tts: (text, delay) => voices.push({ text, delay }) },
     speechSynthesis: { cancel() {} },
@@ -106,4 +107,30 @@ test('a genuine current playback failure still falls back to TTS while an AbortE
   aborted.media[0].fail('AbortError');
   await aborted.flush();
   assert.deepEqual(aborted.voices, []);
+});
+
+test('starting bundled audio and stopping travel speech also stop native Android TTS', () => {
+  const calls = [];
+  const nativeBridge = { stopSpeech() { calls.push(this); } };
+  const h = harness({ nativeBridge });
+  h.Player.play('lesson.mp3', 100, 'LESSON');
+  assert.equal(calls.length, 0, 'queuing a delay should not stop the current audio early');
+  h.runTimers();
+  assert.deepEqual(calls, [nativeBridge]);
+  h.stopAudio();
+  assert.deepEqual(calls, [nativeBridge, nativeBridge]);
+  assert.equal(h.Player.pendingTimer, null);
+});
+
+test('old Android bridges and a shutting-down native engine cannot break audio cleanup', () => {
+  for (const nativeBridge of [{ speak() {} }, { stopSpeech() { throw new Error('engine gone'); } }]) {
+    const h = harness({ nativeBridge });
+    assert.doesNotThrow(() => h.Player.play('lesson.mp3', 0, 'LESSON'));
+    h.Speech.pendingTimer = 999;
+    h.timers.set(999, () => h.Speech.tts('STALE', 0));
+    assert.doesNotThrow(() => h.stopAudio());
+    h.runTimers();
+    assert.deepEqual(h.voices, []);
+    assert.equal(h.Speech.pendingTimer, null);
+  }
 });

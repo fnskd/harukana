@@ -21,6 +21,7 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.Toast;
 
 import androidx.core.content.FileProvider;
 import androidx.webkit.WebViewAssetLoader;
@@ -44,6 +45,7 @@ public class MainActivity extends Activity {
     private WebView web;
     private TextToSpeech tts;
     private volatile boolean ttsReady = false;
+    private volatile boolean activityResumed = false;
     private ValueCallback<Uri[]> fileCallback;
 
     @Override
@@ -89,19 +91,28 @@ public class MainActivity extends Activity {
         });
 
         web.setWebChromeClient(new WebChromeClient() {
-            // "기록 파일 불러오기" 버튼 → 휴대폰의 파일 고르기 화면
+            // 기록 JSON과 개인 음원 모두, 사용자가 고른 파일만 웹앱에 전달해요.
             @Override
             public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
-                if (fileCallback != null) fileCallback.onReceiveValue(null);
+                // 이미 열려 있는 선택기의 결과가 새 요청에 전달되지 않도록 해요.
+                if (fileCallback != null) {
+                    callback.onReceiveValue(null);
+                    return true;
+                }
                 fileCallback = callback;
-                Intent pick = new Intent(Intent.ACTION_GET_CONTENT);
-                pick.addCategory(Intent.CATEGORY_OPENABLE);
-                pick.setType("*/*");
+                Intent pick = params.createIntent();
+                // 현재 앱의 기록/음원 입력은 모두 한 파일씩 받아요.
+                pick.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, false);
+                boolean audio = false;
+                for (String type : params.getAcceptTypes()) {
+                    if (type != null && type.startsWith("audio/")) audio = true;
+                }
                 try {
-                    startActivityForResult(Intent.createChooser(pick, "기록 파일 고르기"), PICK_FILE);
-                } catch (ActivityNotFoundException e) {
+                    startActivityForResult(Intent.createChooser(pick, audio ? "음성 파일 고르기" : "기록 파일 고르기"), PICK_FILE);
+                } catch (ActivityNotFoundException | SecurityException e) {
                     fileCallback = null;
-                    return false;
+                    callback.onReceiveValue(null);
+                    Toast.makeText(MainActivity.this, "파일 선택기를 열지 못했어요. 휴대폰의 파일 앱을 확인해 주세요.", Toast.LENGTH_LONG).show();
                 }
                 return true;
             }
@@ -115,8 +126,7 @@ public class MainActivity extends Activity {
             }
         });
 
-        if (savedInstanceState != null) web.restoreState(savedInstanceState);
-        else web.loadUrl(START_URL);
+        if (savedInstanceState == null || web.restoreState(savedInstanceState) == null) web.loadUrl(START_URL);
     }
 
     /** 위쪽 상태 표시줄과 아래쪽 내비게이션 바를 사쿠라 색으로 */
@@ -136,12 +146,19 @@ public class MainActivity extends Activity {
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode != PICK_FILE || fileCallback == null) return;
-        Uri[] result = null;
-        if (resultCode == RESULT_OK && data != null && data.getData() != null) {
-            result = new Uri[]{data.getData()};
-        }
-        fileCallback.onReceiveValue(result);
+        ValueCallback<Uri[]> callback = fileCallback;
         fileCallback = null;
+        Uri[] result = null;
+        Uri[] selected = WebChromeClient.FileChooserParams.parseResult(resultCode, data);
+        if (selected != null && selected.length > 0) {
+            Uri uri = selected[0];
+            // 선택기 결과도 검증해요. 임의 file:// 경로나 앱 내부 공유 파일은 열지 않아요.
+            if (uri != null && "content".equals(uri.getScheme()) && uri.getAuthority() != null
+                    && !(getPackageName() + ".files").equals(uri.getAuthority())) {
+                result = new Uri[]{uri};
+            }
+        }
+        callback.onReceiveValue(result);
     }
 
     /** 휴대폰 뒤로 가기 버튼: 앱 안에서 이전 화면으로 */
@@ -158,7 +175,29 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onPause() {
+        activityResumed = false;
+        if (tts != null) tts.stop();
+        if (web != null) web.onPause();
+        super.onPause();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        activityResumed = true;
+        if (web != null) web.onResume();
+    }
+
+    @Override
     protected void onDestroy() {
+        activityResumed = false;
+        ttsReady = false;
+        if (fileCallback != null) {
+            ValueCallback<Uri[]> callback = fileCallback;
+            fileCallback = null;
+            callback.onReceiveValue(null);
+        }
         if (tts != null) tts.shutdown();
         if (web != null) web.destroy();
         super.onDestroy();
@@ -168,15 +207,27 @@ public class MainActivity extends Activity {
     private class Bridge {
         @JavascriptInterface
         public void speak(String text, float rate, float pitch) {
-            if (tts == null) return;
-            tts.setSpeechRate(rate);
-            tts.setPitch(pitch);
-            tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "harukana");
+            // JS 브리지 스레드와 onPause가 엇갈려 중단 뒤 다시 말하지 않도록,
+            // 실제 실행 시점의 상태를 UI 스레드에서 확인해요.
+            runOnUiThread(() -> {
+                if (tts == null || !ttsReady || !activityResumed) return;
+                tts.setSpeechRate(rate);
+                tts.setPitch(pitch);
+                tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "harukana");
+            });
         }
 
         @JavascriptInterface
         public boolean isTtsReady() {
             return ttsReady;
+        }
+
+        /** 새 문장/MP3/개인 음원을 시작하거나 학습을 멈출 때 기기 음성도 중단해요. */
+        @JavascriptInterface
+        public void stopSpeech() {
+            runOnUiThread(() -> {
+                if (tts != null) tts.stop();
+            });
         }
 
         @JavascriptInterface

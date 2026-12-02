@@ -360,6 +360,9 @@ const Player = {
     const go = () => {
       if (generation !== this.generation) return;
       if (Speech.supported) speechSynthesis.cancel();
+      try {
+        if (typeof ANDROID !== 'undefined' && ANDROID && typeof ANDROID.stopSpeech === 'function') ANDROID.stopSpeech();
+      } catch (_) { /* 이전 APK나 종료 중인 기기 음성과도 호환 */ }
       if (!this.el) this.el = new Audio();
       const a = this.el;
       a.pause();
@@ -2011,7 +2014,9 @@ const Travel = (() => {
     if (Player.pendingTimer) { clearTimeout(Player.pendingTimer); Player.pendingTimer = null; }
     Player.generation = (Player.generation || 0) + 1;
     if (Player.el) Player.el.pause();
-    // v7 Android bridge에는 음성 중단 API가 없어요. 짧은 한 문장씩만 요청합니다.
+    try {
+      if (typeof ANDROID !== 'undefined' && ANDROID && typeof ANDROID.stopSpeech === 'function') ANDROID.stopSpeech();
+    } catch (_) { /* stopSpeech가 없는 이전 APK에서도 학습을 계속할 수 있어요. */ }
   }
   function speakPhrase(p, slow = false, onFail = null) {
     const info = voiceInfo();

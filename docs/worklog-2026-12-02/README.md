@@ -2,6 +2,8 @@
 
 이 문서는 여행 회화 구현, 사쿠라·밤벚꽃 리디자인, 개인용 녹음 자료 실험과 공개 코드 정리까지의 작업 이력을 기록한다. 앞선 검토본은 별도 복사본에서 만들었고, 이후 요청에 따라 기능 코드와 검증 자료를 GitHub의 검토 브랜치에 정리했다. 코드 기록과 `main` 병합, 공개 앱 배포, APK 업데이트는 별개의 단계다.
 
+> **후속 APK 요청:** 이후 APK 제작 요청에 따라 v8 / 1.8 미서명 APK를 빌드·검증했다. 기존 서명키가 없어 설치용 배포는 대기 중이다. [APK_BUILD.md](APK_BUILD.md)와 [APK_INDEPENDENT_REVIEW.md](APK_INDEPENDENT_REVIEW.md)에 최신 결과를 기록했다. 이 문서의 아래 APK 미변경·65개 검사 설명은 그 이전 웹 공개 작업 시점의 기록이다.
+
 기준 소스는 [`fnskd/harukana`의 `d01624bb01c51b932e10bdb5d9deb87f7d27dd33`](https://github.com/fnskd/harukana/tree/d01624bb01c51b932e10bdb5d9deb87f7d27dd33)다. 2026년 12월 2일 게시 준비 때 다시 조회한 `main`도 같은 커밋이었다. 기존 APK와 Android 프로젝트의 버전은 이 작업에서 변경하지 않았다.
 
 ## 1. 요청과 구현 상태

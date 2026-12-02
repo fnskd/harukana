@@ -1,9 +1,9 @@
-/* 하루가나 v7 여행 회화 — 버전별 오프라인 저장.
+/* 하루가나 v8 여행 회화 — 버전별 오프라인 저장.
    배포 시에는 앱 파일을 고칠 때 VERSION도 반드시 바꿔 주세요.
    한 버전의 화면/데이터/코드를 함께 저장하고, 실행 중에는 몰래 교체하지 않아요. */
 'use strict';
 
-const VERSION = 'harukana-v7-travel-20261202-5';
+const VERSION = 'harukana-v8-travel-20261202-6';
 const SCOPE = new URL(self.registration.scope);
 // Cache Storage는 origin 단위이므로 같은 호스트의 다른 앱과 이름을 나눠요.
 const SHELL_PREFIX = `harukana-shell:${encodeURIComponent(SCOPE.pathname)}:`;
