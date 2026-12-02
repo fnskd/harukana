@@ -58,7 +58,7 @@ jobs:
         run: |
           set -euo pipefail
           java -XshowSettings:properties -version 2>&1 | tee "$RUNNER_TEMP/harukana-java.txt"
-          rg -q 'java.runtime.version = 21\.0\.13\.1\+2-LTS' "$RUNNER_TEMP/harukana-java.txt"
+          grep -Fq 'java.runtime.version = 21.0.13.1+2-LTS' "$RUNNER_TEMP/harukana-java.txt"
           python3 - <<'PYTHON'
           import os
           from pathlib import Path
