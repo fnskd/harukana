@@ -1361,20 +1361,24 @@ ruby rt { font-size: .5em; color: var(--ink-2); font-family: var(--font-kana); f
 
 /* 밤: 하늘 위에 그냥 놓인 안내 글자는 보조색 대신 밝은 글자색으로 */
 @media (prefers-color-scheme: dark) {
-  :root[data-skin="cloud"]:not([data-theme="light"]) :is(.page-head .muted, .table-legend, .vocab-count, .study-progress, .kbd-hint, .swipe-hint, .footnote) { color: var(--ink); }
+  :root[data-skin="cloud"]:not([data-theme="light"]) :is(.page-head .muted, .table-legend, .vocab-count, .study-progress, .kbd-hint, .swipe-hint, .footnote, .progress-num) { color: var(--ink); }
 }
-:root[data-skin="cloud"][data-theme="dark"] :is(.page-head .muted, .table-legend, .vocab-count, .study-progress, .kbd-hint, .swipe-hint, .footnote) { color: var(--ink); }
+:root[data-skin="cloud"][data-theme="dark"] :is(.page-head .muted, .table-legend, .vocab-count, .study-progress, .kbd-hint, .swipe-hint, .footnote, .progress-num) { color: var(--ink); }
 /* 단어장 칩의 숫자: 흐리게(opacity) 대신 또렷하게 */
 :root[data-skin="cloud"] .chip-scroll button .n { opacity: 1; color: var(--ink-2); }
 :root[data-skin="cloud"] .chip-scroll button[aria-pressed="true"] .n { color: inherit; }
 /* 밤: 화면 맨 위 안내 한 줄(부제목, 퀴즈 질문, 단축키 안내)은 달 앞에 오므로 작은 유리 바탕을 깔아요 */
 @media (prefers-color-scheme: dark) {
-  :root[data-skin="cloud"]:not([data-theme="light"]) :is(.page-head .muted, #quiz-ask, .kbd-hint, .section-title, .study-progress, .vocab-count, .table-legend, .footnote, .swipe-hint) {
-    display: inline-block; padding: 2px 10px; border-radius: 12px;
+  :root[data-skin="cloud"]:not([data-theme="light"]) :is(.page-head .muted, #quiz-ask, .kbd-hint, .section-title, .study-progress, .vocab-count, .table-legend, .footnote, .swipe-hint, .progress-num) {
+    width: fit-content; max-width: 100%; padding: 2px 10px; border-radius: 12px;
     background: var(--surface); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
   }
 }
-:root[data-skin="cloud"][data-theme="dark"] :is(.page-head .muted, #quiz-ask, .kbd-hint, .section-title, .study-progress, .vocab-count, .table-legend, .footnote, .swipe-hint) {
-  display: inline-block; padding: 2px 10px; border-radius: 12px;
+:root[data-skin="cloud"][data-theme="dark"] :is(.page-head .muted, #quiz-ask, .kbd-hint, .section-title, .study-progress, .vocab-count, .table-legend, .footnote, .swipe-hint, .progress-num) {
+  width: fit-content; max-width: 100%; padding: 2px 10px; border-radius: 12px;
   background: var(--surface); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
 }
+/* 작은 유리 바탕: 보이고 숨기는 규칙(display)은 그대로 두고, 가운데 줄은 가운데로, 부제목은 제목과 줄 맞춤 */
+:root[data-skin="cloud"] :is(.kbd-hint, .swipe-hint, .footnote, #quiz-ask) { margin-left: auto; margin-right: auto; }
+@media (prefers-color-scheme: dark) { :root[data-skin="cloud"]:not([data-theme="light"]) .page-head .muted { margin-left: -10px; } }
+:root[data-skin="cloud"][data-theme="dark"] .page-head .muted { margin-left: -10px; }
