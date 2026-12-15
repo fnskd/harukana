@@ -3,8 +3,8 @@ plugins {
 }
 
 // 앱 버전: 웹앱을 고칠 때마다 숫자를 올려 주세요 (versionCode 는 반드시 이전보다 커야 업데이트가 돼요)
-def appVersionCode = 7
-def appVersionName = '1.7'
+def appVersionCode = 8
+def appVersionName = '1.8'
 
 android {
     namespace 'io.github.fnskd.harukana'
@@ -19,6 +19,7 @@ android {
     }
 
     // 서명 키: 같은 키로 서명해야 기존 앱 위에 업데이트로 설치돼요 (기록이 지워지지 않아요)
+    // 1.8부터 새 키(2026-12)를 써요. 1.7 이하가 깔린 휴대폰은 기록을 내보낸 뒤 지우고 새로 설치해야 해요.
     // 비밀번호는 저장소에 넣지 않고, 빌드할 때 HARUKANA_KEYSTORE_PASSWORD 로 넘겨요.
     signingConfigs {
         release {

@@ -119,17 +119,24 @@ public class MainActivity extends Activity {
         else web.loadUrl(START_URL);
     }
 
-    /** 위쪽 상태 표시줄과 아래쪽 내비게이션 바를 사쿠라 색으로 */
+    /** 앱이 열릴 때: 위쪽 상태 표시줄과 아래쪽 내비게이션 바를 "구름 위" 색으로 (웹앱이 뜨면 고른 디자인 색으로 바뀌어요) */
     private void paintSystemBars() {
-        Window w = getWindow();
         boolean night = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
                 == Configuration.UI_MODE_NIGHT_YES;
-        w.setStatusBarColor(Color.parseColor(night ? "#1C1218" : "#FDE8EF"));
-        w.setNavigationBarColor(Color.parseColor(night ? "#1C1218" : "#FFF2F6"));
-        if (!night) {
-            int flags = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
-            w.getDecorView().setSystemUiVisibility(flags);
+        applyBars(night ? "#0B1030" : "#AFC5F1", night ? "#16163A" : "#EEEAF8", night);
+    }
+
+    /** 막대 색 바꾸기. night 이면 아이콘을 밝게, 아니면 어둡게 해서 잘 보이게 해요 */
+    private void applyBars(String top, String bottom, boolean night) {
+        Window w = getWindow();
+        try {
+            w.setStatusBarColor(Color.parseColor(top));
+            w.setNavigationBarColor(Color.parseColor(bottom));
+        } catch (IllegalArgumentException ignored) {
+            return;   // 색 글자가 잘못되면 그대로 둬요
         }
+        int flags = night ? 0 : (View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+        w.getDecorView().setSystemUiVisibility(flags);
     }
 
     @Override
@@ -172,6 +179,13 @@ public class MainActivity extends Activity {
             tts.setSpeechRate(rate);
             tts.setPitch(pitch);
             tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "harukana");
+        }
+
+        /** 웹앱이 디자인(구름 위·사쿠라)과 낮·밤에 맞는 막대 색을 알려 줘요 */
+        @JavascriptInterface
+        public void setSystemBars(String top, String bottom, boolean night) {
+            if (top == null || bottom == null) return;
+            runOnUiThread(() -> applyBars(top, bottom, night));
         }
 
         @JavascriptInterface

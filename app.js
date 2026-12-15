@@ -1688,6 +1688,7 @@ $$('.switch[data-setting]').forEach(b => b.addEventListener('click', () => {
 
 // 디자인별 휴대폰 상태 표시줄 색 [밝을 때, 어두울 때]
 const SKIN_BAR = { cloud: ['#AFC5F1', '#0B1030'], sakura: ['#FDE8EF', '#1C1218'] };
+const SKIN_NAV = { cloud: ['#EEEAF8', '#16163A'], sakura: ['#FFF2F6', '#1C1218'] };   // 안드로이드 아래쪽 막대 [낮, 밤]
 function isNight() {
   const t = state.settings.theme;
   return t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
@@ -1704,6 +1705,11 @@ function applyTheme() {
     m.content = t === 'auto' ? (darkMeta ? dark : light) : (t === 'dark' ? dark : light);
   });
   if (window.HarukanaSky) window.HarukanaSky.refresh();   // 하늘·구름 다시 그리기 (sky.js)
+  // 안드로이드 앱: 휴대폰 위·아래 막대 색도 디자인에 맞춰요 (예전 앱에는 이 기능이 없어서 확인 후 불러요)
+  if (ANDROID && typeof ANDROID.setSystemBars === 'function') {
+    const night = isNight();
+    try { ANDROID.setSystemBars(night ? dark : light, SKIN_NAV[skin][night ? 1 : 0], night); } catch (e) {}
+  }
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyTheme());
 $('#set-skin').addEventListener('click', e => {

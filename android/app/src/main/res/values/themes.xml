@@ -1,14 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- 밝은 화면: 앱이 열리는 순간에도 하얀 화면 대신 벚꽃색이 보여요 -->
+    <!-- 밝은 화면: 앱이 열리는 순간에도 하얀 화면 대신 "구름 위" 새벽 하늘색이 보여요 -->
     <style name="Theme.Harukana" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">@color/sakura_bg</item>
-        <item name="android:statusBarColor">@color/sakura_bar</item>
-        <item name="android:navigationBarColor">@color/sakura_bg</item>
+        <item name="android:windowBackground">@color/sky_bg</item>
+        <item name="android:statusBarColor">@color/sky_bar</item>
+        <item name="android:navigationBarColor">@color/sky_nav</item>
         <item name="android:windowLightStatusBar">true</item>
     </style>
-    <color name="sakura_bg">#FFF2F6</color>
-    <color name="sakura_bar">#FDE8EF</color>
+    <color name="sky_bg">#D2CBF3</color>
+    <color name="sky_bar">#AFC5F1</color>
+    <color name="sky_nav">#EEEAF8</color>
     <color name="icon_bg">#FDE3EC</color>
-    <color name="night_bg">#1C1218</color>
+    <color name="night_bg">#0B1030</color>
+    <color name="night_nav">#16163A</color>
 </resources>
