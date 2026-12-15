@@ -27,12 +27,13 @@
     { top: 0.75, height: 0.19, size: 1.00, alpha: 0.90, speed: 7.0, count: 6 },
     { top: 0.82, height: 0.20, size: 1.20, alpha: 1.00, speed: 9.0, count: 6 },
   ];
-  let W = 0, H = 0, strips = [], backdrop = null, rafId = 0, lastDraw = 0, startTime = 0;
+  let W = 0, H = 0, strips = [], backdrop = null, tintLayer = null, rafId = 0, lastDraw = 0, startTime = 0;
 
   function palette() {
+    // 밤 구름은 달빛 받은 어스름한 보라로, 낮보다 어둡게(alphaMul) 그려요
     return night()
-      ? { top: '#9692D4', bottom: '#241E50', tint: 'rgba(200,196,255,0.16)', tintAt: [0.80, 0.16] }
-      : { top: '#FFFFFF', bottom: '#C6BCEE', tint: 'rgba(255,196,170,0.42)', tintAt: [0.84, 0.60] };
+      ? { top: '#9692D4', topClear: 'rgba(150,146,212,0)', bottom: '#241E50', tint: 'rgba(200,196,255,0.14)', tintAt: [0.80, 0.16], alphaMul: 0.62 }
+      : { top: '#FFFFFF', topClear: 'rgba(255,255,255,0)', bottom: '#C6BCEE', tint: 'rgba(255,196,170,0.42)', tintAt: [0.84, 0.60], alphaMul: 1 };
   }
 
   // 솜뭉치 하나: 위는 밝고 아래는 그늘진 동그라미
@@ -52,10 +53,12 @@
     const unit = Math.max(W, H) * 0.075 * layer.size;
     const sw = Math.max(W, 320);
     const sh = Math.ceil(layer.height * H + unit * 2.2);
-    const cv = document.createElement('canvas');
-    cv.width = sw; cv.height = sh;
-    const c = cv.getContext('2d');
+    const pad = Math.ceil(unit * 1.5);   // 양옆 여유: 흐림 때문에 가장자리가 비치지 않게
+    const work = document.createElement('canvas');
+    work.width = sw + pad * 2; work.height = sh;
+    const c = work.getContext('2d');
     if ('filter' in c) c.filter = 'blur(1.2px)';
+    c.translate(pad, 0);
     const base = unit * 1.6;   // 구름 윗선
     const clouds = [];
     for (let i = 0; i < layer.count; i++) clouds.push({ x: (i + rand(0.1, 0.9)) * (sw / layer.count), w: unit * rand(2.2, 3.6) });
@@ -71,13 +74,17 @@
         }
       }
     }
-    // 구름 바다의 몸통 (아래쪽은 빈틈없이)
-    const g = c.createLinearGradient(0, base, 0, sh);
-    g.addColorStop(0, pal.top);
+    // 구름 바다의 몸통 (아래쪽은 빈틈없이, 윗선은 부드럽게 번져서 네모 경계가 보이지 않게)
+    const g = c.createLinearGradient(0, base + unit * 0.1, 0, sh);
+    g.addColorStop(0, pal.topClear);
+    g.addColorStop(Math.min(0.99, (unit * 0.7) / (sh - base)), pal.top);
     g.addColorStop(1, pal.bottom);
     c.fillStyle = g;
-    c.fillRect(0, base + unit * 0.3, sw, sh);
-    return { canvas: cv, width: sw, y: Math.round(layer.top * H - base), alpha: layer.alpha, speed: layer.speed * SCALE };
+    c.fillRect(-pad, base + unit * 0.1, sw + pad * 2, sh);
+    const cv = document.createElement('canvas');
+    cv.width = sw; cv.height = sh;
+    cv.getContext('2d').drawImage(work, -pad, 0);
+    return { canvas: cv, width: sw, y: Math.round(layer.top * H - base), alpha: layer.alpha * pal.alphaMul, speed: layer.speed * SCALE };
   }
 
   // 위쪽 하늘: 낮엔 새털구름, 밤엔 가만히 떠 있는 별
@@ -117,6 +124,16 @@
     const pal = palette();
     strips = LAYERS.map(l => buildStrip(l, pal));
     backdrop = buildBackdrop();
+    // 해(낮)·달(밤) 쪽 구름 가장자리를 물들이는 빛도 미리 그려 둬요
+    tintLayer = document.createElement('canvas');
+    tintLayer.width = W; tintLayer.height = H;
+    const tc = tintLayer.getContext('2d');
+    const [tx, ty] = pal.tintAt;
+    const tg = tc.createRadialGradient(tx * W, ty * H, 0, tx * W, ty * H, Math.max(W, H) * 0.55);
+    tg.addColorStop(0, pal.tint);
+    tg.addColorStop(1, 'rgba(0,0,0,0)');
+    tc.fillStyle = tg;
+    tc.fillRect(0, 0, W, H);
   }
 
   function draw(now) {
@@ -130,15 +147,8 @@
       for (let x = off - s.width; x < W; x += s.width) sctx.drawImage(s.canvas, Math.floor(x), s.y);
     }
     sctx.globalAlpha = 1;
-    // 해(낮)·달(밤) 쪽 구름 가장자리를 물들여요
-    const pal = palette();
-    const [tx, ty] = pal.tintAt;
-    const g = sctx.createRadialGradient(tx * W, ty * H, 0, tx * W, ty * H, Math.max(W, H) * 0.55);
-    g.addColorStop(0, pal.tint);
-    g.addColorStop(1, 'rgba(0,0,0,0)');
-    sctx.globalCompositeOperation = 'source-atop';
-    sctx.fillStyle = g;
-    sctx.fillRect(0, 0, W, H);
+    sctx.globalCompositeOperation = 'source-atop';   // 그려진 구름 위에만 물들임
+    sctx.drawImage(tintLayer, 0, 0);
     sctx.globalCompositeOperation = 'source-over';
   }
 
@@ -237,7 +247,8 @@
 
   /* ========== 4. 렌즈 굴절 (메뉴 막대) ========== */
   const ua = navigator.userAgent;
-  const chromium = /Chrome|Chromium|CriOS|SamsungBrowser|Edg\//.test(ua) && !/Firefox|FxiOS/.test(ua);
+  const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const chromium = /Chrome|Chromium|SamsungBrowser|Edg\//.test(ua) && !/Firefox|FxiOS|CriOS|EdgiOS/.test(ua) && !ios;
   const lensSupported = chromium && window.CSS && CSS.supports('backdrop-filter', 'url(#hk-lens)');
   function buildLensMap() {
     const bar = document.querySelector('.tabbar');

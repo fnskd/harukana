@@ -18,7 +18,8 @@ function jpSpeech(jp) {
 // 한글 발음: 조사 は~ → 와, へ~ → 에 로 읽어요
 function jpPron(jp) {
   const reading = jp.replace(/\{[^|}]+\|([^}]+)\}/g, '$1').replace(/は~/g, 'わ').replace(/へ~/g, 'え');
-  return reading.split(/\s+/).map(w => toKoPron(w)).join(' ').replace(/。/g, '.').replace(/、/g, ',').replace(/？/g, '?');
+  return reading.split(/\s+/).map(w => toKoPron(w)).join(' ')
+    .replace(/。/g, '. ').replace(/、/g, ', ').replace(/？/g, '? ').replace(/\s+/g, ' ').trim();
 }
 function sayJp(jp) { Speech.speak(jpSpeech(jp)); }
 

@@ -744,7 +744,7 @@ button { cursor: pointer; }
 .cal-day.studied { background: var(--shu-soft); color: var(--ink); font-weight: 700; }
 .cal-day.goal { background: var(--shu); color: var(--shu-ink); font-weight: 700; position: relative; }
 .cal-day.today { box-shadow: inset 0 0 0 2px var(--ink); }
-.cal-day.future { opacity: .4; }
+.cal-day.future { color: var(--ink-3); font-weight: 400; }
 .cal-legend { display: flex; gap: 16px; color: var(--ink-2); margin: 10px 0 0; }
 .cal-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .cal-legend i { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
@@ -1045,7 +1045,7 @@ button { cursor: pointer; }
   padding: 10px 14px; text-align: left; border-radius: 16px; border: 1px solid var(--line);
   background: var(--paper); color: var(--ink); touch-action: manipulation;
 }
-.ex-jp-line, .b-jp { font-size: 20px; line-height: 1.95; word-break: normal; overflow-wrap: anywhere; }
+.ex-jp-line, .b-jp { font-size: 20px; line-height: 1.95; word-break: keep-all; overflow-wrap: anywhere; }
 ruby rt { font-size: .5em; color: var(--ink-2); font-family: var(--font-kana); font-weight: 400; }
 .ex-pron-line, .b-pron { display: none; font-size: 14px; font-weight: 600; color: var(--shu); }
 #view-study.show-pron .ex-pron-line, #view-study.show-pron .b-pron { display: block; }
@@ -1119,7 +1119,7 @@ ruby rt { font-size: .5em; color: var(--ink-2); font-family: var(--font-kana); f
   --ink: #1D2245;                             /* 글자: 남색 */
   --ink-2: #444A73;                           /* 보조 글자 */
   --ink-3: #4A5078;
-  --shu: #5548C8;                             /* 강조 (이름은 옛날 그대로예요) */
+  --shu: #4436B0;                             /* 강조 글자 (하늘 위에서도 4.5:1 이 되도록 #5548C8 보다 살짝 진하게) */
   --shu-ink: #FFFFFF;
   --shu-soft: rgba(127,115,234,.16);
   --shu-grad: linear-gradient(135deg, #6F62DF 0%, #5548C8 100%);   /* 시작색은 흰 글자 대비 4.5:1을 위해 #7F73EA보다 살짝 진하게 */
@@ -1143,9 +1143,9 @@ ruby rt { font-size: .5em; color: var(--ink-2); font-family: var(--font-kana); f
   :root[data-skin="cloud"]:not([data-theme="light"]) {
     --bg: #1B1B4A;
     --bg-image:
-      radial-gradient(circle at 80% 16%, #FBFAFF 0, #EFEDFF 1.7%, rgba(210,205,255,.35) 2.7%, rgba(160,150,255,.12) 7%, rgba(160,150,255,0) 16%),
+      radial-gradient(circle at 80% 16%, #DCD8F6 0, #CDC8EE 1.1%, rgba(190,184,240,.22) 1.9%, rgba(150,140,240,.08) 5.5%, rgba(150,140,240,0) 12%),
       linear-gradient(180deg, #0B1030 0%, #1B1B4A 38%, #352A5E 72%, #43305F 100%);
-    --paper: rgba(255,255,255,.06); --surface: rgba(22,22,58,.66); --surface-solid: #1C1C48; --surface-2: rgba(185,189,226,.12);
+    --paper: rgba(255,255,255,.06); --surface: rgba(22,22,58,.78); --surface-solid: #1C1C48; --surface-2: rgba(185,189,226,.12);
     --line: rgba(185,189,226,.18); --glass-edge: rgba(255,255,255,.16);
     --ink: #EEF0FF; --ink-2: #B9BDE2; --ink-3: #C4C8EC;
     --shu: #B8AFFF; --shu-ink: #16123A; --shu-soft: rgba(184,175,255,.18);
@@ -1153,17 +1153,17 @@ ruby rt { font-size: .5em; color: var(--ink-2); font-family: var(--font-kana); f
     --good: #84D8AE; --good-soft: rgba(80,180,130,.18); --bad: #FF9DB5; --bad-soft: rgba(255,120,150,.16);
     --warn: #F2C46B; --info: #9DBDFF;
     --shadow: 0 10px 30px rgba(0,0,20,.35);
-    --ctl-top: rgba(76,76,104,.52); --ctl-bot: rgba(42,42,75,.47); --ctl-edge: rgba(255,255,255,.22);
-    --ctl-shadow: 0 8px 22px -8px rgba(0,0,30,.6); --spec-color: rgba(255,255,255,.22);
+    --ctl-top: rgba(46,46,92,.82); --ctl-bot: rgba(24,24,62,.80); --ctl-ink: #EEF0FF; --ctl-edge: rgba(255,255,255,.22);
+    --ctl-shadow: 0 8px 22px -8px rgba(0,0,30,.6); --spec-color: rgba(255,255,255,.14);
     color-scheme: dark;
   }
 }
 :root[data-skin="cloud"][data-theme="dark"] {
   --bg: #1B1B4A;
   --bg-image:
-    radial-gradient(circle at 80% 16%, #FBFAFF 0, #EFEDFF 1.7%, rgba(210,205,255,.35) 2.7%, rgba(160,150,255,.12) 7%, rgba(160,150,255,0) 16%),
+    radial-gradient(circle at 80% 16%, #DCD8F6 0, #CDC8EE 1.1%, rgba(190,184,240,.22) 1.9%, rgba(150,140,240,.08) 5.5%, rgba(150,140,240,0) 12%),
     linear-gradient(180deg, #0B1030 0%, #1B1B4A 38%, #352A5E 72%, #43305F 100%);
-  --paper: rgba(255,255,255,.06); --surface: rgba(22,22,58,.66); --surface-solid: #1C1C48; --surface-2: rgba(185,189,226,.12);
+  --paper: rgba(255,255,255,.06); --surface: rgba(22,22,58,.78); --surface-solid: #1C1C48; --surface-2: rgba(185,189,226,.12);
   --line: rgba(185,189,226,.18); --glass-edge: rgba(255,255,255,.16);
   --ink: #EEF0FF; --ink-2: #B9BDE2; --ink-3: #C4C8EC;
   --shu: #B8AFFF; --shu-ink: #16123A; --shu-soft: rgba(184,175,255,.18);
@@ -1171,8 +1171,8 @@ ruby rt { font-size: .5em; color: var(--ink-2); font-family: var(--font-kana); f
   --good: #84D8AE; --good-soft: rgba(80,180,130,.18); --bad: #FF9DB5; --bad-soft: rgba(255,120,150,.16);
   --warn: #F2C46B; --info: #9DBDFF;
   --shadow: 0 10px 30px rgba(0,0,20,.35);
-  --ctl-top: rgba(76,76,104,.52); --ctl-bot: rgba(42,42,75,.47); --ctl-edge: rgba(255,255,255,.22);
-  --ctl-shadow: 0 8px 22px -8px rgba(0,0,30,.6); --spec-color: rgba(255,255,255,.22);
+  --ctl-top: rgba(46,46,92,.82); --ctl-bot: rgba(24,24,62,.80); --ctl-ink: #EEF0FF; --ctl-edge: rgba(255,255,255,.22);
+  --ctl-shadow: 0 8px 22px -8px rgba(0,0,30,.6); --spec-color: rgba(255,255,255,.14);
   color-scheme: dark;
 }
 
@@ -1315,10 +1315,60 @@ ruby rt { font-size: .5em; color: var(--ink-2); font-family: var(--font-kana); f
 /* 대비 높이기: 빛 반사를 끄고 테두리를 진하게 */
 @media (prefers-contrast: more) {
   :root[data-skin="cloud"] { --spec-color: transparent; --ctl-edge: rgba(29,34,69,.6); --glass-edge: rgba(29,34,69,.5); --line: rgba(29,34,69,.42); }
-  :root[data-skin="cloud"][data-theme="dark"] { --ctl-edge: rgba(238,240,255,.65); --glass-edge: rgba(238,240,255,.55); --line: rgba(238,240,255,.4); }
+  :root[data-skin="cloud"][data-theme="dark"] { --spec-color: transparent; --ctl-edge: rgba(238,240,255,.65); --glass-edge: rgba(238,240,255,.55); --line: rgba(238,240,255,.4); }
 }
 @media (prefers-contrast: more) and (prefers-color-scheme: dark) {
-  :root[data-skin="cloud"]:not([data-theme="light"]) { --ctl-edge: rgba(238,240,255,.65); --glass-edge: rgba(238,240,255,.55); --line: rgba(238,240,255,.4); }
+  :root[data-skin="cloud"]:not([data-theme="light"]) { --spec-color: transparent; --ctl-edge: rgba(238,240,255,.65); --glass-edge: rgba(238,240,255,.55); --line: rgba(238,240,255,.4); }
 }
 /* 알약 모양 보기 버튼: 숫자 키 표시를 왼쪽 가운데로 */
 :root[data-skin="cloud"] .option .o-key { top: 50%; left: 18px; transform: translateY(-50%); }
+
+/* =========================================================
+   구름 위: 글자 대비 다듬기 (독립 검수 반영)
+   ========================================================= */
+:root[data-skin="cloud"] { --ctl-ink: #444A73; --halo: 0 0 1px rgba(255,255,255,.9), 0 0 8px rgba(255,255,255,.7); }
+@media (prefers-color-scheme: dark) { :root[data-skin="cloud"]:not([data-theme="light"]) { --halo: 0 0 1px rgba(11,16,48,.95), 0 0 6px rgba(11,16,48,.9), 0 0 14px rgba(11,16,48,.7); } }
+:root[data-skin="cloud"][data-theme="dark"] { --halo: 0 0 1px rgba(11,16,48,.95), 0 0 6px rgba(11,16,48,.9), 0 0 14px rgba(11,16,48,.7); }
+
+/* 조작부 글자: 밤에는 밝은 글자 */
+:root[data-skin="cloud"] .segmented button,
+:root[data-skin="cloud"] .tabbar button { color: var(--ctl-ink); }
+:root[data-skin="cloud"] .tabbar button[aria-current="page"] { color: var(--ink); }
+
+/* 메뉴 막대: 뒤에 보라 버튼이 지나가도 글자가 또렷하게 조금 더 불투명하게 */
+:root[data-skin="cloud"] .tabbar { background: linear-gradient(180deg, rgba(255,255,255,.72), rgba(255,255,255,.62)); }
+@media (prefers-color-scheme: dark) { :root[data-skin="cloud"]:not([data-theme="light"]) .tabbar { background: linear-gradient(180deg, rgba(40,40,86,.88), rgba(22,22,58,.88)); } }
+:root[data-skin="cloud"][data-theme="dark"] .tabbar { background: linear-gradient(180deg, rgba(40,40,86,.88), rgba(22,22,58,.88)); }
+:root[data-skin="cloud"] .tabbar button[aria-current="page"] svg { box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 6px 16px -4px rgba(85,72,200,.55); }
+
+/* 빛 반사는 보라색(채워진) 버튼에서는 꺼요: 흰 글자가 지워지지 않게 */
+:root[data-skin="cloud"] :is(.btn-primary, .review-card.has-due .btn, .qp-listen, .segmented button[aria-pressed="true"],
+  .chips button[aria-pressed="true"], .chip-scroll button[aria-pressed="true"], .mode-cards button[aria-pressed="true"]):hover { --spec-now: transparent; }
+
+/* 하늘 위에 그냥 놓이던 글자 묶음은 내용 유리 판 위로 */
+:root[data-skin="cloud"] :is(.setup, .kana-section, .done, .video-section) {
+  padding: 18px; margin-bottom: 14px; border-radius: 26px;
+  background-color: var(--surface); border: 1px solid var(--glass-edge);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.55), var(--shadow);
+  -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
+}
+:root[data-skin="cloud"] .done { padding-top: 24px; }
+/* 나머지 하늘 위 글자(제목, 안내 한 줄 등)에는 은은한 번짐 테두리 */
+:root[data-skin="cloud"] :is(.page-head, .eyebrow, .section-title, .footnote, .kbd-hint, .swipe-hint, .vocab-count,
+  .table-legend, .study-progress, .question, .write-ask, .write-note, .progress-num) { text-shadow: var(--halo); }
+:root[data-skin="cloud"] :is(.page-head, .question) :is(.btn, .icon-btn) { text-shadow: none; }
+
+/* 밤: 내용 영역 전체 아래에 얇은 남색 유리 한 겹. 달·밝은 구름이 글자 뒤에서 번져 보이도록 (별·달·구름은 그대로 보여요) */
+@media (prefers-color-scheme: dark) {
+  :root[data-skin="cloud"]:not([data-theme="light"]) .app { background: rgba(11,16,48,.5); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); min-height: 100vh; }
+}
+:root[data-skin="cloud"][data-theme="dark"] .app { background: rgba(11,16,48,.5); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); min-height: 100vh; }
+@media (min-width: 720px) and (min-height: 560px) {
+  :root[data-skin="cloud"] .app { border-radius: 0 0 32px 32px; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-skin="cloud"][data-theme="dark"] .app { background: #141640; }
+}
+@media (prefers-reduced-transparency: reduce) and (prefers-color-scheme: dark) {
+  :root[data-skin="cloud"]:not([data-theme="light"]) .app { background: #141640; }
+}

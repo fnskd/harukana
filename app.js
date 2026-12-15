@@ -222,6 +222,8 @@ function schedule(id, ok) {
     c.due = inDays(SRS_DAYS[c.box]);
   }
 }
+// 복습 일정에 들어가는 것은 글자와 단어뿐이에요 (문법·회화 기록은 빼요)
+const isSrsId = id => !!(KANA_BY_ID[id] || VOCAB_BY_ID[id]);
 function dueList() {
   const t = dateKey();
   return [...KANA, ...VOCAB]
@@ -231,7 +233,7 @@ function dueList() {
 }
 function dueCountWithin(days) {
   const end = inDays(days);
-  return Object.values(state.chars).filter(c => c.due && c.due <= end).length;
+  return Object.entries(state.chars).filter(([id, c]) => isSrsId(id) && c.due && c.due <= end).length;
 }
 function setMastered(id, value) {
   const c = charStat(id);
@@ -612,7 +614,7 @@ renderers.home = function renderHome() {
 
   // 오늘의 복습
   const due = dueList();
-  const scheduled = Object.values(state.chars).some(c => c.due);
+  const scheduled = Object.entries(state.chars).some(([id, c]) => isSrsId(id) && c.due);
   const dk = due.filter(x => !isWordId(x.id)).length;
   $('#review-count').textContent = due.length;
   $('#review-card').classList.toggle('has-due', due.length > 0);
