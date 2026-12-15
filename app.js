@@ -84,7 +84,7 @@ const STORE_KEY = 'harukana:v1';
 
 function defaultState() {
   return {
-    settings: { goal: 20, rate: 0.85, theme: 'auto', sfx: true, vibrate: true, autoSpeak: true, furigana: true, petals: true, voice: '', voiceGender: 'female', pitch: 1, voicePack: true },
+    settings: { goal: 20, rate: 0.85, theme: 'auto', sfx: true, vibrate: true, autoSpeak: true, furigana: true, petals: true, voice: '', voiceGender: 'female', pitch: 1, voicePack: true, skin: 'cloud', studyPron: true, studyHide: false },
     prefs: {
       table: 'h',
       practiceTab: 'cards',
@@ -99,6 +99,7 @@ function defaultState() {
     //                    box: 복습 단계(0~5), due: 다음 복습 날짜 }
     chars: {},
     stars: {},             // 즐겨찾기한 단어
+    grammar: {},           // 문법 확인 문제 결과 { '과key:문제번호': true }
     streak: { last: null, count: 0, best: 0 },
     days: {},              // 날짜별 { n: 푼 문제, ok: 맞힌 문제, g: 그날 목표, s: 공부함 }
     totals: { n: 0, ok: 0 },
@@ -122,6 +123,7 @@ function normalize(saved) {
     },
     chars: saved.chars || {},
     stars: saved.stars || {},
+    grammar: saved.grammar || {},
     streak: { ...b.streak, ...saved.streak },
     days: saved.days || {},
     totals: { ...b.totals, ...saved.totals },
@@ -463,8 +465,8 @@ function buzz() {
 }
 
 /* ---------- 6. 화면 전환 ---------- */
-const VIEWS = ['home', 'table', 'vocab', 'practice', 'stats', 'videos', 'lessons'];
-const SUB_VIEWS = ['videos', 'lessons'];   // 뒤로 가기 버튼이 있는 화면
+const VIEWS = ['home', 'table', 'vocab', 'practice', 'stats', 'videos', 'lessons', 'study'];
+const SUB_VIEWS = ['videos', 'lessons', 'study'];   // 뒤로 가기 버튼이 있는 화면
 const renderers = {};
 let currentView = null;
 let lastMainView = 'home';
@@ -573,6 +575,10 @@ const ROADMAP = [
     start: () => Cards.startFromPrefs({ kind: 'kana', script: 'k', groups: ['dakuten', 'yoon'], filter: 'all' }) },
   { name: 'JLPT N5 단어', video: 'words', items: () => VOCAB,
     start: () => Cards.startFromPrefs({ kind: 'word', cats: ['all'], filter: 'new' }) },
+  { name: '기초 문법 13과', video: 'talk', items: () => GRAMMAR.map(g => ({ id: `gl:${g.key}` })),
+    start: () => openStudy('grammar') },
+  { name: '기초 회화 9장면', video: 'talk', items: () => TALKS.map(t => ({ id: `tl:${t.key}` })),
+    start: () => openStudy('talk') },
 ];
 
 renderers.home = function renderHome() {
@@ -1622,6 +1628,8 @@ function paintSettings() {
   $$('#set-gender button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.value === s.voiceGender)));
   $$('#set-pitch button').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.value) === s.pitch)));
   $$('#set-theme button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.value === s.theme)));
+  $$('#set-skin button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.value === (s.skin || 'cloud'))));
+  $('#petals-row').hidden = (s.skin || 'cloud') !== 'sakura';   // 꽃잎은 사쿠라 디자인에서만
   $$('.switch[data-setting]').forEach(b => b.setAttribute('aria-checked', String(!!s[b.dataset.setting])));
   $('#pack-box').hidden = !PACK;
   if (ANDROID) {   // 앱에서는 목소리를 휴대폰 설정에서 고르고, 소리 파일은 이미 앱 안에 있어요
@@ -1676,15 +1684,32 @@ $$('.switch[data-setting]').forEach(b => b.addEventListener('click', () => {
   if (key === 'vibrate' && state.settings.vibrate) buzz();
 }));
 
+// 디자인별 휴대폰 상태 표시줄 색 [밝을 때, 어두울 때]
+const SKIN_BAR = { cloud: ['#AFC5F1', '#0B1030'], sakura: ['#FDE8EF', '#1C1218'] };
+function isNight() {
+  const t = state.settings.theme;
+  return t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+}
 function applyTheme() {
   const t = state.settings.theme;
+  const skin = SKIN_BAR[state.settings.skin] ? state.settings.skin : 'cloud';
+  document.documentElement.dataset.skin = skin;
   if (t === 'auto') document.documentElement.removeAttribute('data-theme');
   else document.documentElement.setAttribute('data-theme', t);
+  const [light, dark] = SKIN_BAR[skin];
   $$('meta[name="theme-color"]').forEach(m => {
     const darkMeta = m.media.includes('dark');
-    m.content = t === 'auto' ? (darkMeta ? '#1C1218' : '#FDE8EF') : (t === 'dark' ? '#1C1218' : '#FDE8EF');
+    m.content = t === 'auto' ? (darkMeta ? dark : light) : (t === 'dark' ? dark : light);
   });
+  if (window.HarukanaSky) window.HarukanaSky.refresh();   // 하늘·구름 다시 그리기 (sky.js)
 }
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyTheme());
+$('#set-skin').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  state.settings.skin = b.dataset.value;
+  save(); applyTheme(); renderPetals(); paintSettings();
+});
 $('#set-theme').addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
@@ -1786,9 +1811,7 @@ $('#backup-export').addEventListener('click', () => {
   toast('기록 파일을 저장했어요. 다운로드 폴더를 확인해 보세요');
 });
 $('#backup-import').addEventListener('click', () => $('#backup-file').click());
-$('#backup-file').addEventListener('change', async e => {
-  const file = e.target.files[0];
-  e.target.value = '';
+async function importBackupFile(file) {
   if (!file) return;
   try {
     const data = JSON.parse(await file.text());
@@ -1801,7 +1824,27 @@ $('#backup-file').addEventListener('change', async e => {
   } catch (err) {
     toast('하루가나 기록 파일이 아니에요. 다시 확인해 주세요');
   }
+}
+$('#backup-file').addEventListener('change', e => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  importBackupFile(file);
 });
+// PC: 기록 파일을 칸 위로 끌어다 놓아도 불러와요
+(function enableDrop() {
+  const zone = $('#backup-drop');
+  const on = e => { e.preventDefault(); zone.classList.add('drag'); };
+  const off = () => zone.classList.remove('drag');
+  zone.addEventListener('dragenter', on);
+  zone.addEventListener('dragover', on);
+  zone.addEventListener('dragleave', off);
+  zone.addEventListener('drop', e => {
+    e.preventDefault(); off();
+    importBackupFile(e.dataTransfer.files[0]);
+  });
+  zone.addEventListener('click', () => $('#backup-file').click());
+  zone.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#backup-file').click(); } });
+})();
 
 $('#set-reset').addEventListener('click', async () => {
   const ok = await confirmBox('정말 지울까요?', '지운 기록은 되살릴 수 없어요. 먼저 "파일로 저장"을 해 두면 안전해요.', '지우기');
@@ -1886,7 +1929,7 @@ $('#install-close').addEventListener('click', () => {
 // 배경에 흩날리는 벚꽃잎 (설정에서 끌 수 있어요)
 function renderPetals() {
   const layer = $('#sakura');
-  if (!state.settings.petals) { layer.innerHTML = ''; return; }
+  if (!state.settings.petals || state.settings.skin !== 'sakura') { layer.innerHTML = ''; return; }
   const count = window.innerWidth < 600 ? 9 : 14;
   let html = '';
   for (let i = 0; i < count; i++) {
@@ -1901,7 +1944,7 @@ applyTheme();
 renderPetals();
 Speech.init();
 Practice.showSetup();
-showView(location.hash.slice(1) || 'home');
+window.addEventListener('DOMContentLoaded', () => showView(location.hash.slice(1) || 'home'));
 
 // 날짜가 바뀐 뒤 앱으로 돌아오면 숫자를 새로 계산해요
 document.addEventListener('visibilitychange', () => {

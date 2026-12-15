@@ -6,7 +6,7 @@
    ★ 앱 파일을 고쳤다면 아래 VERSION 숫자를 올려 주세요.
      그래야 휴대폰이 새 파일을 다시 받아요.
    ========================================================= */
-const VERSION = 'harukana-v7';
+const VERSION = 'harukana-v8';
 const AUDIO_CACHE = 'harukana-audio';   // 캐릭터 목소리 파일 (버전이 바뀌어도 지우지 않아요)
 const FONT_CACHE = 'harukana-fonts';
 const APP_FILES = [
@@ -14,10 +14,13 @@ const APP_FILES = [
   './index.html',
   './style.css',
   './app.js',
+  './study.js',
+  './sky.js',
   './kana-data.js',
   './vocab-data.js',
   './videos-data.js',
   './lessons-data.js',
+  './grammar-data.js',
   './audio/index.js',
   './manifest.json',
   './icons/icon-192.png',
@@ -45,7 +48,8 @@ self.addEventListener('fetch', event => {
   const url = new URL(req.url);
 
   // 글꼴(구글 폰트): 한 번 받으면 저장해 두고 계속 써요
-  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
+  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com' ||
+      (url.hostname === 'cdn.jsdelivr.net' && url.pathname.includes('/pretendard'))) {
     event.respondWith(
       caches.open(FONT_CACHE).then(async cache => {
         const hit = await cache.match(req);

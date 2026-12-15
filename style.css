@@ -1009,3 +1009,316 @@ button { cursor: pointer; }
   100% { transform: translate3d(var(--drift), 112vh, 0) rotate(440deg) rotateY(640deg); }
 }
 @media (prefers-reduced-motion: reduce) { .sakura { display: none; } }
+
+/* =========================================================
+   기초 문법 · 기초 회화 화면 (두 디자인 공통)
+   ========================================================= */
+#study-tab { margin-bottom: 14px; }
+.study-options { padding: 6px 18px; }
+.study-progress { margin: 0 0 10px; color: var(--ink-2); }
+.study-progress strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+.study-card { padding: 0; overflow: hidden; }
+.study-head {
+  width: 100%; min-height: 66px; display: flex; align-items: center; gap: 12px;
+  padding: 14px 18px; background: none; border: 0; text-align: left; color: inherit;
+}
+.study-num {
+  flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--shu-soft); color: var(--shu); font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.study-title { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.study-title strong { font-size: 17px; }
+.study-done { flex: none; font-size: 13px; font-weight: 700; color: var(--good); background: var(--good-soft); padding: 3px 10px; border-radius: 999px; }
+.study-card .chev, .study-head .chev { color: var(--ink-2); transition: transform .2s ease; }
+.study-card.open .study-head .chev { transform: rotate(180deg); }
+.study-inner { padding: 0 18px 18px; }
+.study-body { color: var(--ink-2); margin: 0 0 12px; }
+.pattern {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 12px;
+  padding: 10px 14px; border-radius: 14px; background: var(--paper); border: 1px dashed var(--line);
+}
+.pattern-label { font-size: 12.5px; font-weight: 700; color: var(--shu); }
+.pattern .kana-font { font-size: 18px; }
+.ex-list { display: grid; gap: 8px; margin-bottom: 14px; }
+.ex-row {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  padding: 10px 14px; text-align: left; border-radius: 16px; border: 1px solid var(--line);
+  background: var(--paper); color: var(--ink); touch-action: manipulation;
+}
+.ex-jp-line, .b-jp { font-size: 20px; line-height: 1.95; word-break: normal; overflow-wrap: anywhere; }
+ruby rt { font-size: .5em; color: var(--ink-2); font-family: var(--font-kana); font-weight: 400; }
+.ex-pron-line, .b-pron { display: none; font-size: 14px; font-weight: 600; color: var(--shu); }
+#view-study.show-pron .ex-pron-line, #view-study.show-pron .b-pron { display: block; }
+.ex-ko-line, .b-ko { font-size: 15px; color: var(--ink-2); transition: filter .2s ease, opacity .2s ease; }
+#view-study.hide-ko .ex-row:not(.show-ko) .ex-ko-line,
+#view-study.hide-ko .bubble:not(.show-ko) .b-ko { filter: blur(5px); opacity: .55; }
+.quiz-box { border-top: 1px solid var(--line); padding-top: 12px; }
+.quiz-label { margin: 0 0 4px; font-weight: 700; }
+.quiz-q { padding: 8px 0; }
+.quiz-ko { margin: 0; font-size: 14.5px; color: var(--ink-2); }
+.quiz-jp { margin: 4px 0 10px; font-size: 22px; }
+.blank { display: inline-block; min-width: 2.4em; margin: 0 4px; text-align: center; color: var(--shu); border-bottom: 2px solid var(--shu); }
+.blank.filled { color: var(--good); border-color: var(--good); font-weight: 700; }
+.quiz-choices button { font-family: var(--font-kana); font-size: 18px; min-width: 66px; justify-content: center; }
+.quiz-choices button:disabled { opacity: .55; }
+.quiz-choices button.is-right { opacity: 1; border-color: var(--good) !important; color: var(--good) !important; }
+.quiz-choices button.is-wrong { border-color: var(--bad) !important; color: var(--bad) !important; }
+.quiz-fb { margin: 6px 0 0; min-height: 1.3em; color: var(--ink-2); }
+.quiz-q.solved .quiz-fb { color: var(--good); font-weight: 700; }
+
+.talk-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 10px; }
+.talk-head .eyebrow { margin-bottom: 2px; }
+.talk-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.bubbles { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+.bubble {
+  max-width: 88%; display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  padding: 10px 14px; text-align: left; color: var(--ink);
+  border-radius: 20px; border: 1px solid var(--line); background: var(--paper); touch-action: manipulation;
+}
+.bubble.side-a { align-self: flex-end; border-bottom-right-radius: 6px; background: var(--shu-soft); }
+.bubble.side-b { align-self: flex-start; border-bottom-left-radius: 6px; }
+.bubble .who { font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
+.bubble.playing { border-color: var(--shu); box-shadow: 0 0 0 3px var(--shu-soft); }
+.b-hidden { display: none; font-size: 15px; color: var(--ink-2); }
+.talk-card.role .bubble.side-a:not(.revealed) :is(.b-jp, .b-pron, .b-ko) { display: none !important; }
+.talk-card.role .bubble.side-a:not(.revealed) .b-hidden { display: block; }
+.talk-done { margin-top: 2px; }
+.study-promo .lesson-icon { font-family: var(--font-head); }
+
+/* 기록 파일 끌어다 놓기 칸 (마우스가 있는 PC에서만) */
+.dropzone { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .dropzone {
+    display: block; margin-top: 12px; padding: 18px; border-radius: 18px; cursor: pointer;
+    border: 1.5px dashed var(--line); text-align: center; color: var(--ink-2); font-size: 15px;
+    transition: transform .15s cubic-bezier(.2,.8,.2,1), box-shadow .15s ease, border-color .15s ease;
+  }
+  .dropzone.drag { transform: scale(1.01); border-color: #7F73EA; box-shadow: 0 0 0 4px rgba(127,115,234,.22), 0 0 26px rgba(127,115,234,.45); }
+}
+
+/* 캔버스·로고는 구름 위 디자인에서만 */
+.sky-canvas, .ripple-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; display: none; }
+.svg-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.logo { display: none; }
+
+/* =========================================================
+   "구름 위" 디자인 — 새벽 운해 위에 떠 있는 리퀴드 글래스
+   꾸밈은 배경 하늘에만, 글자와 숫자는 또렷하게
+   ========================================================= */
+:root[data-skin="cloud"] {
+  --bg: #D2CBF3;
+  --bg-image:
+    radial-gradient(circle at 84% 60%, rgba(255,236,216,.95) 0, rgba(255,236,216,.95) 2.4%, rgba(255,190,178,.55) 6.5%, rgba(255,190,178,0) 28%),
+    linear-gradient(180deg, #AFC5F1 0%, #D2CBF3 44%, #F7D7CF 68%, #FBE7DC 100%);
+  --paper: rgba(255,255,255,.55);
+  --surface: rgba(255,255,255,.70);          /* 내용 유리: 흰색 70% */
+  --surface-solid: #F5F3FF;
+  --surface-2: rgba(85,72,200,.10);
+  --line: rgba(60,60,140,.16);                /* 구분선 */
+  --glass-edge: rgba(255,255,255,.80);
+  --ink: #1D2245;                             /* 글자: 남색 */
+  --ink-2: #444A73;                           /* 보조 글자 */
+  --ink-3: #4A5078;
+  --shu: #5548C8;                             /* 강조 (이름은 옛날 그대로예요) */
+  --shu-ink: #FFFFFF;
+  --shu-soft: rgba(127,115,234,.16);
+  --shu-grad: linear-gradient(135deg, #6F62DF 0%, #5548C8 100%);   /* 시작색은 흰 글자 대비 4.5:1을 위해 #7F73EA보다 살짝 진하게 */
+  --good: #1F6B47; --good-soft: rgba(31,107,71,.12);      /* 성공 */
+  --bad: #B02F50; --bad-soft: rgba(176,47,80,.11);         /* 오름 색 = 틀림 표시 */
+  --warn: #7A4C00; --info: #2B62B5;                        /* 주의, 내림 색 */
+  --shadow: 0 10px 30px rgba(58,48,150,.14), 0 1px 2px rgba(58,48,150,.08);
+  --blur: blur(24px) saturate(1.4);
+  --ctl-top: rgba(255,255,255,.58);           /* 조작부 유리: 흰색 58% → 22% */
+  --ctl-bot: rgba(255,255,255,.22);
+  --ctl-edge: rgba(255,255,255,.85);
+  --ctl-shadow: 0 8px 22px -8px rgba(58,48,150,.30);
+  --ctl-blur: blur(12px) saturate(1.8);
+  --spec-color: rgba(255,255,255,.66);        /* 빛 반사 */
+  --radius: 26px;
+  --font-body: 'Pretendard Variable', Pretendard, 'Noto Sans KR', system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  color-scheme: light;
+}
+/* 밤: 별과 달 */
+@media (prefers-color-scheme: dark) {
+  :root[data-skin="cloud"]:not([data-theme="light"]) {
+    --bg: #1B1B4A;
+    --bg-image:
+      radial-gradient(circle at 80% 16%, #FBFAFF 0, #EFEDFF 1.7%, rgba(210,205,255,.35) 2.7%, rgba(160,150,255,.12) 7%, rgba(160,150,255,0) 16%),
+      linear-gradient(180deg, #0B1030 0%, #1B1B4A 38%, #352A5E 72%, #43305F 100%);
+    --paper: rgba(255,255,255,.06); --surface: rgba(22,22,58,.66); --surface-solid: #1C1C48; --surface-2: rgba(185,189,226,.12);
+    --line: rgba(185,189,226,.18); --glass-edge: rgba(255,255,255,.16);
+    --ink: #EEF0FF; --ink-2: #B9BDE2; --ink-3: #C4C8EC;
+    --shu: #B8AFFF; --shu-ink: #16123A; --shu-soft: rgba(184,175,255,.18);
+    --shu-grad: linear-gradient(135deg, #EBE8FF 0%, #B8AFFF 100%);
+    --good: #84D8AE; --good-soft: rgba(80,180,130,.18); --bad: #FF9DB5; --bad-soft: rgba(255,120,150,.16);
+    --warn: #F2C46B; --info: #9DBDFF;
+    --shadow: 0 10px 30px rgba(0,0,20,.35);
+    --ctl-top: rgba(76,76,104,.52); --ctl-bot: rgba(42,42,75,.47); --ctl-edge: rgba(255,255,255,.22);
+    --ctl-shadow: 0 8px 22px -8px rgba(0,0,30,.6); --spec-color: rgba(255,255,255,.22);
+    color-scheme: dark;
+  }
+}
+:root[data-skin="cloud"][data-theme="dark"] {
+  --bg: #1B1B4A;
+  --bg-image:
+    radial-gradient(circle at 80% 16%, #FBFAFF 0, #EFEDFF 1.7%, rgba(210,205,255,.35) 2.7%, rgba(160,150,255,.12) 7%, rgba(160,150,255,0) 16%),
+    linear-gradient(180deg, #0B1030 0%, #1B1B4A 38%, #352A5E 72%, #43305F 100%);
+  --paper: rgba(255,255,255,.06); --surface: rgba(22,22,58,.66); --surface-solid: #1C1C48; --surface-2: rgba(185,189,226,.12);
+  --line: rgba(185,189,226,.18); --glass-edge: rgba(255,255,255,.16);
+  --ink: #EEF0FF; --ink-2: #B9BDE2; --ink-3: #C4C8EC;
+  --shu: #B8AFFF; --shu-ink: #16123A; --shu-soft: rgba(184,175,255,.18);
+  --shu-grad: linear-gradient(135deg, #EBE8FF 0%, #B8AFFF 100%);
+  --good: #84D8AE; --good-soft: rgba(80,180,130,.18); --bad: #FF9DB5; --bad-soft: rgba(255,120,150,.16);
+  --warn: #F2C46B; --info: #9DBDFF;
+  --shadow: 0 10px 30px rgba(0,0,20,.35);
+  --ctl-top: rgba(76,76,104,.52); --ctl-bot: rgba(42,42,75,.47); --ctl-edge: rgba(255,255,255,.22);
+  --ctl-shadow: 0 8px 22px -8px rgba(0,0,30,.6); --spec-color: rgba(255,255,255,.22);
+  color-scheme: dark;
+}
+
+:root[data-skin="cloud"] body { font-variant-numeric: tabular-nums; }
+:root[data-skin="cloud"] .sky-canvas,
+:root[data-skin="cloud"] .ripple-canvas { display: block; }
+:root[data-skin="cloud"] .sakura,
+:root[data-skin="cloud"] .brand::after { display: none; }
+
+/* --- 1) 조작부 유리: 메뉴, 버튼, 필터 칩 --- */
+:root[data-skin="cloud"] :is(.btn-secondary, .btn-ghost, .chips button, .chip-scroll button, .icon-btn, .segmented, .mode-cards button, .option, .link-btn.pill) {
+  background-color: transparent;
+  background-image:
+    radial-gradient(160px circle at var(--mx, -999px) var(--my, -999px), var(--spec-now, transparent), transparent 70%),
+    linear-gradient(180deg, var(--ctl-top), var(--ctl-bot));
+  border: 1px solid var(--ctl-edge);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.85), var(--ctl-shadow);
+  -webkit-backdrop-filter: var(--ctl-blur);
+  backdrop-filter: var(--ctl-blur);
+  color: var(--ink);
+}
+:root[data-skin="cloud"] .segmented button {
+  background-image: radial-gradient(160px circle at var(--mx, -999px) var(--my, -999px), var(--spec-now, transparent), transparent 70%);
+  background-color: transparent; color: var(--ink-2); box-shadow: none;
+}
+/* 주 버튼, 선택된 메뉴·칩: 보라 그라데이션에 흰 글자 */
+:root[data-skin="cloud"] :is(.btn-primary, .review-card.has-due .btn, .qp-listen,
+  .segmented button[aria-pressed="true"], .chips button[aria-pressed="true"],
+  .chip-scroll button[aria-pressed="true"], .mode-cards button[aria-pressed="true"]) {
+  background-image:
+    radial-gradient(160px circle at var(--mx, -999px) var(--my, -999px), var(--spec-now, transparent), transparent 70%),
+    var(--shu-grad);
+  color: var(--shu-ink);
+  border: 1px solid rgba(255,255,255,.35);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 10px 24px -8px rgba(85,72,200,.55);
+}
+:root[data-skin="cloud"] :is(.mode-cards button[aria-pressed="true"]) .muted,
+:root[data-skin="cloud"] .chips button[aria-pressed="true"]::before { color: inherit; }
+/* 알약 모양 */
+:root[data-skin="cloud"] :is(.btn, .chips button, .chip-scroll button, .segmented, .segmented button, .option, .search, .toast, .pill) { border-radius: 999px; }
+:root[data-skin="cloud"] .icon-btn { border-radius: 50%; }
+:root[data-skin="cloud"] .mode-cards button { border-radius: 26px; }
+/* 퀴즈 보기의 정답·오답 표시 */
+:root[data-skin="cloud"] .option.correct { background-image: linear-gradient(var(--good-soft), var(--good-soft)), linear-gradient(180deg, var(--ctl-top), var(--ctl-bot)); border-color: var(--good); }
+:root[data-skin="cloud"] .option.wrong { background-image: linear-gradient(var(--bad-soft), var(--bad-soft)), linear-gradient(180deg, var(--ctl-top), var(--ctl-bot)); border-color: var(--bad); }
+
+/* 빛 반사: 마우스를 올리면 커서를 따라 흰빛이 미끄러져요 */
+@media (hover: hover) {
+  :root[data-skin="cloud"] :is(.btn, .chips button, .chip-scroll button, .segmented button, .tabbar button, .icon-btn, .option, .mode-cards button):hover { --spec-now: var(--spec-color); }
+}
+
+/* 누름: 0.15초 동안 96% 크기로 */
+:root[data-skin="cloud"] :is(.btn, .chips button, .chip-scroll button, .segmented button, .tabbar button, .icon-btn, .option, .mode-cards button, .kana-cell, .word-main, .ex-row, .bubble, .lesson-ex, .today-big) {
+  transition: transform .15s cubic-bezier(.2,.8,.2,1), background-color .2s ease, box-shadow .2s ease;
+}
+:root[data-skin="cloud"] :is(.btn, .chips button, .chip-scroll button, .segmented button, .tabbar button, .icon-btn, .option, .mode-cards button, .kana-cell, .word-main, .ex-row, .bubble, .lesson-ex, .today-big):active { transform: scale(.96); }
+
+/* --- 2) 내용 유리: 표, 입력칸, 패널 --- */
+:root[data-skin="cloud"] :is(.card, .stat-tile, .flashcard-face, .feedback, .video-card, .confuse-group, .search, .dialog, .input-answer input, .select, .inline-input input) {
+  background-color: var(--surface);
+  background-image: none;
+  border: 1px solid var(--glass-edge);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.55), var(--shadow);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+}
+:root[data-skin="cloud"] :is(.card, .stat-tile, .flashcard-face, .feedback, .video-card, .confuse-group, .dialog) { border-radius: 26px; }
+:root[data-skin="cloud"] .write-pad { background-color: var(--surface); border: 1px solid var(--glass-edge); border-radius: 26px; -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
+/* 많이 늘어서는 칸(단어 줄, 글자 칸)은 흐림 없이 가볍게 */
+:root[data-skin="cloud"] :is(.word-row, .kana-cell, .kana-tile, .lesson-ex, .srs-cell, .empty-msg, .today-big, .ex-row, .bubble.side-b, .pattern) { background-color: var(--surface); border-color: var(--glass-edge); }
+:root[data-skin="cloud"] .dialog { background-color: var(--surface-solid); }
+:root[data-skin="cloud"] .review-card.has-due, :root[data-skin="cloud"] .install-card { border-color: rgba(127,115,234,.55); }
+
+/* --- 메뉴 막대: 조작부 유리 + 렌즈 굴절, 아이콘은 동그란 유리 구슬 --- */
+:root[data-skin="cloud"] .tabbar {
+  background: linear-gradient(180deg, var(--ctl-top), var(--ctl-bot));
+  border-top: 1px solid var(--ctl-edge);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 -10px 30px -12px rgba(58,48,150,.30);
+  -webkit-backdrop-filter: var(--ctl-blur);
+  backdrop-filter: var(--ctl-blur);
+}
+:root[data-skin="cloud"].lens-ok .tabbar { backdrop-filter: url(#hk-lens) blur(12px) saturate(1.8); }
+:root[data-skin="cloud"] .tabbar button {
+  color: var(--ink-2); font-weight: 600; border-radius: 22px;
+  background-image: radial-gradient(160px circle at var(--mx, -999px) var(--my, -999px), var(--spec-now, transparent), transparent 70%);
+}
+:root[data-skin="cloud"] .tabbar svg {
+  width: 20px; height: 20px; padding: 9px; box-sizing: content-box; border-radius: 50%;
+  background: linear-gradient(180deg, var(--ctl-top), var(--ctl-bot));
+  border: 1px solid var(--ctl-edge);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.85), 0 4px 12px -4px rgba(58,48,150,.30);
+}
+:root[data-skin="cloud"] .tabbar button[aria-current="page"] { color: var(--ink); font-weight: 700; }
+:root[data-skin="cloud"] .tabbar button[aria-current="page"] svg {
+  color: var(--shu-ink); stroke-width: 2.2; border-color: transparent;
+  background: radial-gradient(circle at 50% 16%, rgba(255,255,255,.6) 0, rgba(255,255,255,.18) 26%, transparent 46%), var(--shu-grad);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 6px 18px -2px rgba(85,72,200,.6), 0 0 16px rgba(127,115,234,.35);
+}
+
+/* --- 제목 앞 해 구슬 (밤엔 달 구슬), 로고 --- */
+:root[data-skin="cloud"] :is(.h1, .section-title)::before {
+  content: ""; display: inline-block; width: .5em; height: .5em; margin-right: .34em; vertical-align: .1em; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #FFF3E8 0, #FFD9BD 32%, #F095B4 100%);
+  box-shadow: 0 0 10px 2px rgba(255,190,178,.55), 0 0 22px 6px rgba(240,149,180,.22);
+}
+:root[data-skin="cloud"] .logo { display: inline-block; width: 1.3em; height: .98em; margin-right: .14em; vertical-align: -.1em; }
+:root[data-skin="cloud"] .logo svg { width: 100%; height: 100%; overflow: visible; }
+.logo-glow { fill: rgba(255,200,185,.5); filter: blur(4px); }
+
+/* 밤: 달 구슬, 달빛 로고 */
+@media (prefers-color-scheme: dark) {
+  :root[data-skin="cloud"]:not([data-theme="light"]) :is(.h1, .section-title)::before {
+    background: radial-gradient(circle at 38% 32%, #FFFFFF 0, #EEECFF 45%, #C9C5EE 100%);
+    box-shadow: 0 0 10px 2px rgba(220,215,255,.45), 0 0 22px 6px rgba(184,175,255,.2);
+  }
+  :root[data-skin="cloud"]:not([data-theme="light"]) .logo-sun { fill: #F3F1FF; }
+  :root[data-skin="cloud"]:not([data-theme="light"]) .logo-glow { fill: rgba(220,215,255,.45); }
+  :root[data-skin="cloud"]:not([data-theme="light"]) .logo-cloud { fill: #8F8BCF; }
+  :root[data-skin="cloud"]:not([data-theme="light"]) .tabbar svg { box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 4px 12px -4px rgba(0,0,30,.6); }
+}
+:root[data-skin="cloud"][data-theme="dark"] :is(.h1, .section-title)::before {
+  background: radial-gradient(circle at 38% 32%, #FFFFFF 0, #EEECFF 45%, #C9C5EE 100%);
+  box-shadow: 0 0 10px 2px rgba(220,215,255,.45), 0 0 22px 6px rgba(184,175,255,.2);
+}
+:root[data-skin="cloud"][data-theme="dark"] .logo-sun { fill: #F3F1FF; }
+:root[data-skin="cloud"][data-theme="dark"] .logo-glow { fill: rgba(220,215,255,.45); }
+:root[data-skin="cloud"][data-theme="dark"] .logo-cloud { fill: #8F8BCF; }
+:root[data-skin="cloud"][data-theme="dark"] .tabbar svg { box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 4px 12px -4px rgba(0,0,30,.6); }
+
+/* --- 접근성 설정 --- */
+/* 투명도 줄이기: 흐림·굴절을 끄고 불투명하게 */
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-skin="cloud"] { --surface: #F5F3FF; --paper: #EEEBFF; --ctl-top: #FFFFFF; --ctl-bot: #EFECFF; --glass-edge: #DAD5F7; --ctl-edge: #DAD5F7; }
+  :root[data-skin="cloud"][data-theme="dark"] { --surface: #1C1C48; --paper: #24245A; --ctl-top: #2A2A62; --ctl-bot: #222254; --glass-edge: #3A3A78; --ctl-edge: #3A3A78; }
+  :root[data-skin="cloud"] * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+}
+@media (prefers-reduced-transparency: reduce) and (prefers-color-scheme: dark) {
+  :root[data-skin="cloud"]:not([data-theme="light"]) { --surface: #1C1C48; --paper: #24245A; --ctl-top: #2A2A62; --ctl-bot: #222254; --glass-edge: #3A3A78; --ctl-edge: #3A3A78; }
+}
+/* 대비 높이기: 빛 반사를 끄고 테두리를 진하게 */
+@media (prefers-contrast: more) {
+  :root[data-skin="cloud"] { --spec-color: transparent; --ctl-edge: rgba(29,34,69,.6); --glass-edge: rgba(29,34,69,.5); --line: rgba(29,34,69,.42); }
+  :root[data-skin="cloud"][data-theme="dark"] { --ctl-edge: rgba(238,240,255,.65); --glass-edge: rgba(238,240,255,.55); --line: rgba(238,240,255,.4); }
+}
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+  :root[data-skin="cloud"]:not([data-theme="light"]) { --ctl-edge: rgba(238,240,255,.65); --glass-edge: rgba(238,240,255,.55); --line: rgba(238,240,255,.4); }
+}
+/* 알약 모양 보기 버튼: 숫자 키 표시를 왼쪽 가운데로 */
+:root[data-skin="cloud"] .option .o-key { top: 50%; left: 18px; transform: translateY(-50%); }
