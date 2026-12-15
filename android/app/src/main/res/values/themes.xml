@@ -7,10 +7,10 @@
         <item name="android:navigationBarColor">@color/sky_nav</item>
         <item name="android:windowLightStatusBar">true</item>
     </style>
-    <color name="sky_bg">#D2CBF3</color>
-    <color name="sky_bar">#AFC5F1</color>
-    <color name="sky_nav">#EEEAF8</color>
+    <color name="sky_bg">#E7F2FE</color>
+    <color name="sky_bar">#E7F2FE</color>
+    <color name="sky_nav">#DFEBFA</color>
     <color name="icon_bg">#FDE3EC</color>
-    <color name="night_bg">#0B1030</color>
-    <color name="night_nav">#16163A</color>
+    <color name="night_bg">#101D32</color>
+    <color name="night_nav">#152740</color>
 </resources>

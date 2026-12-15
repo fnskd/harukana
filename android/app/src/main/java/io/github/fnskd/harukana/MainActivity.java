@@ -11,6 +11,7 @@ import android.os.Bundle;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
 import android.view.View;
 import android.view.Window;
 import android.webkit.JavascriptInterface;
@@ -111,6 +112,12 @@ public class MainActivity extends Activity {
         tts = new TextToSpeech(this, status -> {
             if (status == TextToSpeech.SUCCESS) {
                 int r = tts.setLanguage(Locale.JAPAN);
+                tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                    @Override public void onStart(String id) {}
+                    @Override public void onDone(String id) { finishSpeech(id, true); }
+                    @Override public void onError(String id) { finishSpeech(id, false); }
+                    @Override public void onStop(String id, boolean interrupted) { finishSpeech(id, false); }
+                });
                 ttsReady = r != TextToSpeech.LANG_MISSING_DATA && r != TextToSpeech.LANG_NOT_SUPPORTED;
             }
         });
@@ -119,11 +126,21 @@ public class MainActivity extends Activity {
         else web.loadUrl(START_URL);
     }
 
+    // 웹앱이 보낸 재생 번호만 돌려줘요. 이미 중단한 문장의 종료 알림은 웹앱이 걸러요.
+    private void finishSpeech(String id, boolean completed) {
+        if (id == null || !id.matches("[0-9]+")) return;
+        runOnUiThread(() -> {
+            if (web == null || isDestroyed() || isFinishing()) return;
+            web.evaluateJavascript("window.harukanaTtsDone && window.harukanaTtsDone("
+                    + id + "," + completed + ")", null);
+        });
+    }
+
     /** 앱이 열릴 때: 위쪽 상태 표시줄과 아래쪽 내비게이션 바를 "구름 위" 색으로 (웹앱이 뜨면 고른 디자인 색으로 바뀌어요) */
     private void paintSystemBars() {
         boolean night = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
                 == Configuration.UI_MODE_NIGHT_YES;
-        applyBars(night ? "#0B1030" : "#AFC5F1", night ? "#16163A" : "#EEEAF8", night);
+        applyBars(night ? "#101D32" : "#E7F2FE", night ? "#152740" : "#DFEBFA", night);
     }
 
     /** 막대 색 바꾸기. night 이면 아이콘을 밝게, 아니면 어둡게 해서 잘 보이게 해요 */
@@ -174,11 +191,16 @@ public class MainActivity extends Activity {
     /** 웹앱(app.js)에서 window.HarukanaAndroid.xxx() 로 부르는 기능들 */
     private class Bridge {
         @JavascriptInterface
-        public void speak(String text, float rate, float pitch) {
-            if (tts == null) return;
+        public boolean speak(String text, float rate, float pitch, int id) {
+            if (tts == null || !ttsReady) return false;
             tts.setSpeechRate(rate);
             tts.setPitch(pitch);
-            tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "harukana");
+            return tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, Integer.toString(id)) == TextToSpeech.SUCCESS;
+        }
+
+        @JavascriptInterface
+        public void stopSpeech() {
+            if (tts != null) tts.stop();
         }
 
         /** 웹앱이 디자인(구름 위·사쿠라)과 낮·밤에 맞는 막대 색을 알려 줘요 */

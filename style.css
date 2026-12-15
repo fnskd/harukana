@@ -335,7 +335,7 @@ button { cursor: pointer; }
 .option.correct::after { content: "정답"; color: var(--good); }
 .option.wrong::after { content: "내 답"; color: var(--bad); }
 .options.locked .option { pointer-events: none; }
-.options.locked .option:not(.correct):not(.wrong) { opacity: .5; }
+.options.locked .option:not(.correct):not(.wrong) { color: var(--ink-2); border-style: dashed; }
 
 .input-answer { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
 .input-answer input {
@@ -519,8 +519,7 @@ button { cursor: pointer; }
 }
 .badge-sim::before { content: "≈"; font-weight: 700; }
 .toast { display: flex; align-items: center; gap: 14px; }
-.toast-action { flex: none; background: none; border: 0; color: var(--shu-soft); font-weight: 700; text-decoration: underline; min-height: 36px; padding: 0 4px; }
-:root[data-theme="dark"] .toast-action { color: var(--shu); }
+.toast-action { flex: none; background: none; border: 0; color: inherit; font-weight: 700; text-decoration: underline; min-height: 44px; padding: 0 4px; }
 
 /* 스위치 (켜기/끄기) */
 .switch-list { display: grid; gap: 4px; margin: 6px 0 4px; }

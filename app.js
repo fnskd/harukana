@@ -358,27 +358,47 @@ function packFile(id, text) {
 }
 const Player = {
   el: null,
-  play(file, delay, text) {
-    const go = () => {
-      if (Speech.supported) speechSynthesis.cancel();
-      if (!this.el) this.el = new Audio();
-      const a = this.el;
+  play(file, job, fallback) {
+    // iOS에서도 첫 탭으로 재생한 요소를 다음 문장에 그대로 써요.
+    const a = this.el || (this.el = new Audio());
+    const clear = () => {
+      clearTimeout(job.timer);
+      a.onended = a.onerror = null;
       a.pause();
-      a.src = file;
-      a.preservesPitch = true;
-      a.playbackRate = Math.max(0.5, Math.min(2, state.settings.rate / 0.85));   // "보통" 빠르기 = 원래 속도
-      a.play().catch(() => Speech.tts(text, 0));   // 재생이 안 되면 휴대폰 음성으로
     };
-    if (delay) setTimeout(go, delay); else go();
+    const failed = () => {
+      // 이전 문장의 늦은 오류나 중복 오류가 새 소리를 덮지 않게 해요.
+      if (Speech.current !== job || job.cleanup !== clear) return;
+      clear();
+      job.cleanup = null;
+      fallback();
+    };
+    job.cleanup = clear;
+    a.src = file;
+    a.preservesPitch = true;
+    a.playbackRate = Math.max(0.5, Math.min(2, state.settings.rate / 0.85));
+    a.onended = () => { if (a.ended) job.finish(true); };
+    a.onerror = () => { if (a.error) failed(); };
+    job.timer = setTimeout(failed, 20000); // 연결이 멈추면 휴대폰 음성으로
+    a.play().catch(failed);
   },
 };
 
 const Speech = {
   supported: 'speechSynthesis' in window,
   voices: [], voice: null, loaded: false, warned: false,
+  current: null, seq: 0,
 
   init() {
-    if (ANDROID) { this.native = true; this.loaded = true; renderVoiceStatus(); return; }
+    if (ANDROID) {
+      this.native = true;
+      window.harukanaTtsDone = (id, ok) => {
+        if (this.current && this.current.id === id) this.current.finish(ok);
+      };
+      this.loaded = true;
+      renderVoiceStatus();
+      return;
+    }
     if (!this.supported) { this.loaded = true; renderVoiceStatus(); return; }
     const pick = () => {
       const all = speechSynthesis.getVoices();
@@ -403,30 +423,59 @@ const Speech = {
       || this.voices[0] || null;
     this.genderMatched = !!this.voice && (g === 'auto' || voiceGender(this.voice) === g);
   },
-  // 캐릭터 목소리 파일이 있으면 그걸, 없으면 휴대폰 음성(TTS)으로 읽어요
-  speak(text, delay = 0, id) {
-    const file = packFile(id, text);
-    if (file) { Player.play(file, delay, text); return; }
-    this.tts(text, delay);
+  stop() {
+    if (this.current) this.current.finish(false);
   },
-  tts(text, delay = 0) {
-    if (this.native) {   // 안드로이드 앱: 휴대폰 음성으로 바로 읽어요
-      const say = () => ANDROID.speak(text, state.settings.rate / 0.85, state.settings.pitch);
-      if (delay) setTimeout(say, delay); else say();
+  // 끝까지 들으면 true, 다른 소리로 바꾸거나 중단되면 false를 돌려줘요.
+  speak(text, delay = 0, id) {
+    const replacingTts = this.supported && (speechSynthesis.speaking || speechSynthesis.pending);
+    this.stop();
+    const file = packFile(id, text);
+    return new Promise(resolve => {
+      const job = this.current = {
+        id: ++this.seq,
+        finish: ok => {
+          if (this.current !== job) return;
+          this.current = null;
+          clearTimeout(job.timer);
+          if (job.cleanup) job.cleanup(ok);
+          resolve(ok);
+        },
+      };
+      const tts = () => this.tts(text, job);
+      const play = () => file ? Player.play(file, job, tts) : tts();
+      if (!file && replacingTts) delay = Math.max(60, delay);
+      if (delay) job.timer = setTimeout(play, delay);
+      else play(); // 첫 재생은 탭한 순간에 시작해야 해요.
+    });
+  },
+  tts(text, job) {
+    job.timer = setTimeout(() => job.finish(false), 30000); // 종료 알림이 없는 기기에서 멈춤 방지
+    if (this.native) {
+      job.cleanup = ok => { if (!ok) ANDROID.stopSpeech(); };
+      if (!ANDROID.speak(text, state.settings.rate / 0.85, state.settings.pitch, job.id)) {
+        job.finish(false);
+        toast('휴대폰의 일본어 음성을 확인해 주세요');
+      }
       return;
     }
-    if (!this.supported) { toast('이 브라우저는 소리 기능을 지원하지 않아요'); return; }
+    if (!this.supported) {
+      job.finish(false);
+      toast('소리를 재생할 수 없어요. 인터넷 연결과 일본어 음성을 확인해 주세요');
+      return;
+    }
     const u = new SpeechSynthesisUtterance(text);
     u.lang = 'ja-JP';
     if (this.voice) u.voice = this.voice;
     u.rate = state.settings.rate;
     u.pitch = state.settings.pitch;               // 목소리 높낮이 (1 = 원래 목소리)
-    const go = () => speechSynthesis.speak(u);
-    if (speechSynthesis.speaking || speechSynthesis.pending) {
-      speechSynthesis.cancel();
-      setTimeout(go, Math.max(60, delay));
-    } else if (delay) setTimeout(go, delay);
-    else go();
+    u.onend = () => job.finish(true);
+    u.onerror = () => job.finish(false);
+    job.cleanup = ok => {
+      u.onend = u.onerror = null;
+      if (!ok) speechSynthesis.cancel();
+    };
+    speechSynthesis.speak(u);
     if (this.loaded && !this.voice && !this.warned) {
       this.warned = true;
       toast('일본어 음성이 없을 수 있어요. 기록 › 소리 › "소리가 안 나와요"를 확인해 보세요');
@@ -473,8 +522,17 @@ const renderers = {};
 let currentView = null;
 let lastMainView = 'home';
 
+function stopViewAudio() {
+  if (currentView === 'study' && typeof stopStudyAudio === 'function') stopStudyAudio();
+  else Speech.stop();
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) stopViewAudio(); });
+window.addEventListener('pagehide', stopViewAudio);
+
 function showView(name) {
   if (!VIEWS.includes(name)) name = 'home';
+  if (currentView === 'study' && currentView !== name) stopViewAudio();
+  if (currentView === 'home' && currentView !== name && Speech.current === dailyPlayback) Speech.stop();
   currentView = name;
   if (!SUB_VIEWS.includes(name)) lastMainView = name;
   for (const v of VIEWS) $(`#view-${v}`).hidden = v !== name;
@@ -586,7 +644,7 @@ const ROADMAP = [
 renderers.home = function renderHome() {
   const h = new Date().getHours();
   $('#home-greeting').textContent =
-    h < 5 ? '늦은 밤에도 한 걸음' : h < 12 ? '좋은 아침이에요' : h < 18 ? '오늘도 한 걸음' : '오늘 하루 마무리 공부';
+    h < 5 ? '조용한 밤이에요' : h < 12 ? '좋은 아침이에요' : h < 18 ? '오늘도 한 걸음' : '오늘도 수고했어요';
 
   const streak = currentStreak();
   const studiedToday = state.streak.last === dateKey();
@@ -594,7 +652,7 @@ renderers.home = function renderHome() {
   $('.streak-card').classList.toggle('off', !studiedToday);
   $('#home-streak-msg').textContent = studiedToday
     ? '오늘도 공부 완료! 내일도 이어가요'
-    : streak > 0 ? `오늘 공부하면 ${streak + 1}일 연속이 돼요` : '오늘 카드나 퀴즈를 하나 하면 시작돼요';
+    : streak > 0 ? `오늘 공부하면 ${streak + 1}일 연속이 돼요` : '카드 한 장부터 시작해 보세요';
 
   // 오늘의 목표 (원형 그래프)
   const goal = state.settings.goal;
@@ -610,7 +668,7 @@ renderers.home = function renderHome() {
   $('#home-goal-count').textContent = `${n} / ${goal}`;
   $('#home-goal-msg').textContent = n >= goal ? '목표 달성! 더 풀면 실력이 더 늘어요'
     : n === 0 ? `퀴즈 ${goal}문제를 풀어 보세요` : `목표까지 ${goal - n}문제 남았어요`;
-  $('#home-quiz-btn').textContent = n > 0 && n < goal ? '이어서 풀기' : '퀴즈 시작하기';
+  $('#home-quiz-btn').textContent = n > 0 && n < goal ? '이어서 풀기' : '퀴즈 시작';
 
   // 오늘의 복습
   const due = dueList();
@@ -622,7 +680,7 @@ renderers.home = function renderHome() {
   $('#review-btn').textContent = due.length > 30 ? '복습 시작하기 (먼저 30개)' : `복습 시작하기 (${due.length}개)`;
   $('#review-msg').textContent = due.length
     ? `잊어버리기 전에 다시 볼 때예요 · 글자 ${dk}개 · 단어 ${due.length - dk}개`
-    : scheduled ? `오늘 복습 끝! 내일까지 ${dueCountWithin(1)}개가 기다려요` : '카드나 퀴즈로 공부하면 복습 일정이 자동으로 잡혀요';
+    : scheduled ? `오늘 복습 끝! 내일까지 ${dueCountWithin(1)}개가 기다려요` : '카드와 퀴즈로 공부한 내용이 여기에 모여요';
 
   // 숫자 타일
   $('#home-mastered').textContent = KANA.filter(k => isMastered(k.id)).length;
@@ -672,6 +730,7 @@ renderers.home = function renderHome() {
   $('#home-today-meaning').textContent = tw.meaning;
   $('#home-today-sim').hidden = !tw.similar;
 
+  renderDaily();
   renderInstall();
 };
 $('#roadmap').addEventListener('click', e => {
@@ -1687,8 +1746,8 @@ $$('.switch[data-setting]').forEach(b => b.addEventListener('click', () => {
 }));
 
 // 디자인별 휴대폰 상태 표시줄 색 [밝을 때, 어두울 때]
-const SKIN_BAR = { cloud: ['#AFC5F1', '#0B1030'], sakura: ['#FDE8EF', '#1C1218'] };
-const SKIN_NAV = { cloud: ['#EEEAF8', '#16163A'], sakura: ['#FFF2F6', '#1C1218'] };   // 안드로이드 아래쪽 막대 [낮, 밤]
+const SKIN_BAR = { cloud: ['#E7F2FE', '#101D32'], sakura: ['#FCECF0', '#2A1B26'] };
+const SKIN_NAV = { cloud: ['#DFEBFA', '#152740'], sakura: ['#F7E6EF', '#291E2B'] };   // 안드로이드 아래쪽 막대 [낮, 밤]
 function isNight() {
   const t = state.settings.theme;
   return t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
@@ -1697,6 +1756,7 @@ function applyTheme() {
   const t = state.settings.theme;
   const skin = SKIN_BAR[state.settings.skin] ? state.settings.skin : 'cloud';
   document.documentElement.dataset.skin = skin;
+  document.documentElement.dataset.light = isNight() ? 'night' : 'day';
   if (t === 'auto') document.documentElement.removeAttribute('data-theme');
   else document.documentElement.setAttribute('data-theme', t);
   const [light, dark] = SKIN_BAR[skin];
@@ -1756,21 +1816,26 @@ $('#set-voice-test').addEventListener('click', () => Speech.speak('こんにち�
 
 // 캐릭터 목소리 파일을 한 번에 받아 두기 (인터넷 없이 듣기)
 const AUDIO_CACHE = 'harukana-audio';
-async function packCachedCount(files) {
-  if (!('caches' in window)) return 0;
-  const cache = await caches.open(AUDIO_CACHE);
-  const keys = new Set((await cache.keys()).map(r => new URL(r.url).pathname.split('/audio/')[1]));
-  return files.filter(f => keys.has(f)).length;
+async function missingAudio(cache, files) {
+  const saved = new Set((await cache.keys()).map(r => r.url));
+  return files.filter(f => !saved.has(new URL(`audio/${f}`, document.baseURI).href));
 }
 function packFiles() { return PACK ? [...new Set([...Object.values(PACK.ids), ...Object.values(PACK.texts)])] : []; }
 async function renderPackStatus() {
   if (!PACK) return;
   const btn = $('#pack-download');
   if (ANDROID || !('caches' in window)) { btn.hidden = true; return; }   // 앱에는 소리 파일이 이미 들어 있어요
+  if (btn.disabled) return;
   const files = packFiles();
-  const n = await packCachedCount(files);
-  btn.textContent = n >= files.length ? '인터넷 없이 들을 준비 완료 ✓'
-    : `인터넷 없이 듣도록 미리 받기 (${(PACK.bytes / 1e6).toFixed(1)}MB${n ? `, ${Math.round(n / files.length * 100)}% 받음` : ''})`;
+  try {
+    const missing = await missingAudio(await caches.open(AUDIO_CACHE), files);
+    if (btn.disabled) return;
+    const n = files.length - missing.length;
+    btn.textContent = !missing.length ? '인터넷 없이 들을 준비 완료 ✓'
+      : `인터넷 없이 듣도록 미리 받기 (${(PACK.bytes / 1e6).toFixed(1)}MB${n ? `, ${Math.floor(n / files.length * 100)}% 받음` : ''})`;
+  } catch (e) {
+    btn.textContent = '소리 저장 공간 다시 확인하기';
+  }
 }
 if (PACK) {
   $('#pack-credit').textContent = ` · 음성: ${PACK.credit}`;
@@ -1778,25 +1843,32 @@ if (PACK) {
   $('#pack-download').addEventListener('click', async e => {
     const btn = e.currentTarget;
     const files = packFiles();
-    const cache = await caches.open(AUDIO_CACHE);
     btn.disabled = true;
-    let done = 0, failed = 0;
-    for (let i = 0; i < files.length; i += 12) {
-      await Promise.all(files.slice(i, i + 12).map(async f => {
-        const url = `audio/${f}`;
-        try {
-          if (!(await cache.match(url))) {
+    try {
+      const cache = await caches.open(AUDIO_CACHE);
+      const missing = await missingAudio(cache, files);
+      let done = files.length - missing.length;
+      for (let i = 0; i < missing.length; i += 12) {
+        await Promise.all(missing.slice(i, i + 12).map(async f => {
+          const url = `audio/${f}`;
+          try {
             const r = await fetch(url);
-            if (r.ok) await cache.put(url, r); else failed++;
-          }
-        } catch (err) { failed++; }
-        done++;
-      }));
-      btn.textContent = `받는 중… ${Math.round(done / files.length * 100)}%`;
+            if (r.status === 200) {
+              await cache.put(url, r);
+              done++;
+            }
+          } catch (e) { /* 빠진 파일은 마지막에 확인해요. */ }
+        }));
+        btn.textContent = `받는 중… ${Math.floor(done / files.length * 100)}%`;
+      }
+      const failed = (await missingAudio(cache, files)).length;
+      toast(failed ? `${failed}개를 저장하지 못했어요. 인터넷과 저장 공간을 확인한 뒤 다시 눌러 주세요` : '소리를 모두 받았어요. 이제 인터넷 없이도 들을 수 있어요');
+    } catch (e) {
+      toast('소리 파일을 저장할 수 없어요. 브라우저의 저장 공간을 확인해 주세요');
+    } finally {
+      btn.disabled = false;
+      await renderPackStatus();
     }
-    btn.disabled = false;
-    await renderPackStatus();
-    toast(failed ? `일부(${failed}개)를 받지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요` : '소리를 모두 받았어요. 이제 인터넷 없이도 들을 수 있어요');
   });
 }
 
@@ -1858,7 +1930,9 @@ $('#set-reset').addEventListener('click', async () => {
   const ok = await confirmBox('정말 지울까요?', '지운 기록은 되살릴 수 없어요. 먼저 "파일로 저장"을 해 두면 안전해요.', '지우기');
   if (!ok) return;
   const fresh = defaultState();
-  Object.assign(state, { chars: fresh.chars, stars: fresh.stars, streak: fresh.streak, days: fresh.days, totals: fresh.totals });
+  Object.assign(state, { chars: fresh.chars, stars: fresh.stars, grammar: fresh.grammar, streak: fresh.streak, days: fresh.days, totals: fresh.totals });
+  for (const key of ['studyTab', 'studyGrammar', 'studyTalk']) delete state.prefs[key];
+  Study.role.clear();
   save();
   renderers.stats();
   toast('기록을 모두 지웠어요');
@@ -1899,6 +1973,54 @@ let installPrompt = null;
 const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isSamsungBrowser = () => /SamsungBrowser/i.test(navigator.userAgent);
+
+// 한마디를 들은 뒤 해당 장면에서 앞뒤 대사를 함께 읽을 수 있어요.
+const dailyLines = TALKS.flatMap(talk => talk.lines.map(line => ({ talk, line })));
+let dailyDate, dailyIndex, dailyPlayback;
+function renderDaily() {
+  if (dailyDate !== dateKey()) {
+    dailyDate = dateKey();
+    dailyIndex = daySeed('conversation') % dailyLines.length;
+  }
+  const { talk, line } = dailyLines[dailyIndex];
+  $('#daily-jp').innerHTML = jpHtml(line.jp).replace(/([、。])(?=\S)/g, '$1<wbr>');
+  $('#daily-meaning').textContent = line.ko;
+  $('#daily-scene span').textContent = talk.title;
+  $('#daily-scene').setAttribute('aria-label', talk.title + ' 회화 열기');
+  dailyButton(false);
+  for (const b of $$('[data-course]')) {
+    const { list, done, talk } = studyCourse(b.dataset.course);
+    $('small', b).textContent = (talk ? '연습 ' : '완료 ') + list.filter(done).length + ' / ' + list.length;
+  }
+}
+function dailyButton(playing) {
+  const button = $('#daily-listen');
+  button.setAttribute('aria-pressed', String(playing));
+  button.innerHTML = studyIcon(playing ? 'stop' : 'sound') + (playing ? '정지' : '듣기');
+}
+$$('[data-daily]').forEach(b => b.addEventListener('click', () => {
+  Speech.stop();
+  dailyIndex = (dailyIndex + Number(b.dataset.daily) + dailyLines.length) % dailyLines.length;
+  renderDaily();
+}));
+$('#daily-listen').addEventListener('click', async e => {
+  if (e.currentTarget.getAttribute('aria-pressed') === 'true') { Speech.stop(); return; }
+  dailyButton(true);
+  const playback = Speech.speak(jpSpeech(dailyLines[dailyIndex].line.jp));
+  const job = dailyPlayback = Speech.current;
+  await playback;
+  if (job === dailyPlayback) { dailyPlayback = null; dailyButton(false); }
+});
+$('#daily-scene').addEventListener('click', () => openStudy('talk', dailyLines[dailyIndex].talk.key));
+$$('[data-course]').forEach(b => b.addEventListener('click', () => openStudy(b.dataset.course)));
+$('#open-settings').addEventListener('click', () => {
+  window.addEventListener('hashchange', () => {
+    if (currentView !== 'stats') return;
+    $('#settings-title').focus({ preventScroll: true });
+    $('#settings-title').scrollIntoView({ block: 'start' });
+  }, { once: true });
+  go('stats');
+});
 
 function renderInstall() {
   const manual = !installPrompt && (isIOS() || isSamsungBrowser());   // 버튼 대신 방법을 안내해요
